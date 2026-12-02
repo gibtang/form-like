@@ -4,6 +4,7 @@ import { Form, Submission, User } from "@/lib/models";
 import { sendSubmissionNotification } from "@/lib/email";
 import { checkSubmissionAllowance, recordQuotaRejection } from "@/lib/billing";
 import { gaEventForUser } from "@/lib/analytics";
+import { notifyNewSubmission } from "@/lib/telegram";
 import {
   HONEYPOT_FIELD,
   RESERVED_FIELDS,
@@ -116,6 +117,14 @@ export const POST = withApiErrors("api/endpoint", async function POST(req: NextR
 
   const created = await Submission.create({ formId, versionId: null, answers });
   await gaEventForUser(form.ownerId, "submission_received", { form_id: formId });
+
+  // Feature ping — one Telegram message to the ops chat per recorded
+  // submission. A ping failure must never fail the submission.
+  await notifyNewSubmission({
+    formTitle: form.title,
+    formId,
+    detailUrl: `${req.nextUrl.origin}/dashboard/forms/${formId}/submissions`,
+  }).catch(() => {});
 
   // Optional creator notification — a mail failure must never fail the submission.
   if (form.notifyEmail) {

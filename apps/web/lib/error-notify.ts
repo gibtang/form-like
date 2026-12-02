@@ -1,6 +1,8 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
 
+import { sendTelegramMessage } from "./telegram";
+
 /**
  * Error notifications: Sentry capture + Telegram alert (hotel-like pattern).
  * - Sentry is the primary sink; Telegram is the pager.
@@ -10,7 +12,6 @@ import * as Sentry from "@sentry/nextjs";
  * - Enabled when TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID exist; TELEGRAM_ALERTS=off mutes.
  */
 
-const SEND_TIMEOUT_MS = 2_500;
 const DEFAULT_COOLDOWN_MS = 10 * 60 * 1000;
 const ALERT_BUDGET = { max: 20, windowMs: 5 * 60 * 1000 };
 
@@ -38,18 +39,6 @@ function onCooldown(key: string, now: number): boolean {
     }
   }
   return false;
-}
-
-async function sendTelegram(text: string): Promise<void> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId || process.env.TELEGRAM_ALERTS === "off") return;
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
-    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-  });
 }
 
 export interface NotifyErrorInput {
@@ -86,7 +75,7 @@ export async function notifyError(input: NotifyErrorInput): Promise<void> {
     .join(" ");
   const text = `<b>Form-like ${input.status}</b> @ ${input.source}\n${message.slice(0, 300)}${detail ? `\n${detail.slice(0, 200)}` : ""}`;
   try {
-    await sendTelegram(text);
+    await sendTelegramMessage(text);
   } catch {
     // Never surface pager failures into the response path.
   }
