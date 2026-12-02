@@ -14,6 +14,7 @@ import {
 import { withApiErrors } from "@/lib/api-wrap";
 import { checkSubmissionAllowance, recordQuotaRejection } from "@/lib/billing";
 import { gaEventForUser } from "@/lib/analytics";
+import { notifyNewSubmission } from "@/lib/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -86,6 +87,15 @@ export const POST = withApiErrors("api/f/submit", async function POST(req: NextR
 
   const created = await Submission.create({ formId, versionId: version.versionId, answers });
   await gaEventForUser(form.ownerId, "submission_received", { form_id: formId });
+
+  // Feature ping — one Telegram message to the ops chat per recorded
+  // submission. Awaited with a short timeout (Workers may cut work after the
+  // response); a ping failure must never fail the submission.
+  await notifyNewSubmission({
+    formTitle: form.title,
+    formId,
+    detailUrl: `${req.nextUrl.origin}/dashboard/forms/${formId}/submissions`,
+  }).catch(() => {});
 
   // Submission notification — on by default for new forms, recipient is the
   // notifyEmail override or the creator's verified account email. A mail
