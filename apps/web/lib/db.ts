@@ -1,35 +1,31 @@
 import "server-only";
+import { after } from "next/server";
+import { cache } from "react";
 import { MongoClient, type Db } from "mongodb";
 
-type MongoCache = {
-  client: MongoClient | null;
-  promise: Promise<MongoClient> | null;
-};
-
-const globalRef = globalThis as unknown as { __formlikeMongo?: MongoCache };
-
-const cached: MongoCache = (globalRef.__formlikeMongo ??= {
-  client: null,
-  promise: null,
-});
-
-export async function connectDb(): Promise<MongoClient> {
-  if (cached.client) return cached.client;
-  if (!cached.promise) {
-    const uri = process.env.MONGODB_URI;
-    if (!uri) throw new Error("MONGODB_URI is not configured");
-    // A rejected connect must not stay memoized: when DNS/network is down at
-    // boot, a poisoned promise would 500 every DB route until restart.
-    cached.promise = new MongoClient(uri, { serverSelectionTimeoutMS: 10_000 })
-      .connect()
-      .catch((err: unknown) => {
-        cached.promise = null;
-        throw err;
-      });
+/**
+ * Per-REQUEST Mongo client. workerd (Cloudflare Workers) forbids promises
+ * created in one request from settling in another
+ * (handle_cross_request_promise_resolution): a client cached on globalThis
+ * leaves driver-internal promises (pool checkout, topology monitoring) that
+ * settle in later requests and get dropped, so DB ops 500 with "This
+ * promise was created by a request that has since ended". React cache()
+ * scopes the memo to the current request; after() closes the client once
+ * the response is sent so sockets do not accumulate.
+ */
+export const connectDb = cache(async (): Promise<MongoClient> => {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is not configured");
+  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 10_000 });
+  try {
+    await client.connect();
+  } catch (err) {
+    void client.close().catch(() => {});
+    throw err;
   }
-  cached.client = await cached.promise;
-  return cached.client;
-}
+  after(() => client.close().catch(() => {}));
+  return client;
+});
 
 /** App database: MONGODB_DATABASE_NAME when set, else the URI's db name. */
 export async function getDb(): Promise<Db> {
