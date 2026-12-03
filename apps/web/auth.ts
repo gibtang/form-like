@@ -15,7 +15,13 @@ const credentialsSchema = z.object({
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
-  adapter: MongoDBAdapter(connectDb()),
+  // Function form: the adapter calls connectDb per operation; React cache()
+  // shares one request-scoped client across those calls, and lib/db.ts's
+  // after() hook closes it post-response (no onClose — it would close the
+  // shared client mid-request between adapter ops).
+  adapter: MongoDBAdapter(connectDb, {
+    databaseName: process.env.MONGODB_DATABASE_NAME,
+  }),
   providers: [
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID,
