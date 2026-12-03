@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@auth/mongodb-adapter": "^3.7.0",
-    "@aws-sdk/client-sesv2": "^3.1161.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@openrouter/ai-sdk-provider": "^2.10.0",
     "@radix-ui/react-slot": "^1.1.0",

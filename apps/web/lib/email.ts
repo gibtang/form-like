@@ -1,26 +1,14 @@
-import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
+import { sendSesEmail } from "./ses";
 
 /**
- * Transactional email via Amazon SES. Unlike Postdrop there is NO
+ * Transactional email via Amazon SES (raw SigV4 fetch — see lib/ses.ts;
+ * the AWS SDK is not workerd-compatible). Unlike Postdrop there is NO
  * auto-verify fallback: when SES is unset or a send is rejected, the account
  * stays unverified and the UI offers a retry (BUILD-BRIEF "Accounts and
  * email").
  */
 export function isEmailConfigured(): boolean {
   return Boolean(process.env.SES_ACCESS_KEY_ID && process.env.SES_SECRET_ACCESS_KEY && process.env.MAIL_FROM);
-}
-
-let cachedClient: SESv2Client | null = null;
-
-function sesClient(): SESv2Client {
-  cachedClient ??= new SESv2Client({
-    region: process.env.SES_REGION ?? "eu-north-1",
-    credentials: {
-      accessKeyId: process.env.SES_ACCESS_KEY_ID ?? "",
-      secretAccessKey: process.env.SES_SECRET_ACCESS_KEY ?? "",
-    },
-  });
-  return cachedClient;
 }
 
 async function sendEmail(params: {
@@ -33,27 +21,18 @@ async function sendEmail(params: {
     console.error("email: SES not configured; cannot send");
     return false;
   }
-  try {
-    await sesClient().send(
-      new SendEmailCommand({
-        FromEmailAddress: `Form-like <${process.env.MAIL_FROM ?? ""}>`,
-        Destination: { ToAddresses: [params.to] },
-        Content: {
-          Simple: {
-            Subject: { Data: params.subject, Charset: "UTF-8" },
-            Body: {
-              Html: { Data: params.html, Charset: "UTF-8" },
-              Text: { Data: params.text, Charset: "UTF-8" },
-            },
-          },
-        },
-      }),
-    );
-    return true;
-  } catch (err) {
-    console.error(`email: SES send to ${params.to} failed:`, err instanceof Error ? err.message : err);
+  const result = await sendSesEmail({
+    from: `Form-like <${process.env.MAIL_FROM ?? ""}>`,
+    to: params.to,
+    subject: params.subject,
+    html: params.html,
+    text: params.text,
+  });
+  if (!result.ok) {
+    console.error(`email: SES send to ${params.to} failed: ${result.error}`);
     return false;
   }
+  return true;
 }
 
 function escapeHtml(s: string): string {
