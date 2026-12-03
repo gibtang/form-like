@@ -15,6 +15,7 @@ import { withApiErrors } from "@/lib/api-wrap";
 import { checkSubmissionAllowance, recordQuotaRejection } from "@/lib/billing";
 import { gaEventForUser } from "@/lib/analytics";
 import { notifyNewSubmission } from "@/lib/telegram";
+import { pickBaseUrl } from "@/lib/app-url";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -94,7 +95,7 @@ export const POST = withApiErrors("api/f/submit", async function POST(req: NextR
   await notifyNewSubmission({
     formTitle: form.title,
     formId,
-    detailUrl: `${req.nextUrl.origin}/dashboard/forms/${formId}/submissions`,
+    detailUrl: `${pickBaseUrl(process.env.BASE_URL, req.nextUrl.origin)}/dashboard/forms/${formId}/submissions`,
   }).catch(() => {});
 
   // Submission notification — on by default for new forms, recipient is the
@@ -104,7 +105,7 @@ export const POST = withApiErrors("api/f/submit", async function POST(req: NextR
     try {
       const recipient = await resolveNotificationRecipient(form);
       if (recipient && (await consumeNotificationSlot(formId))) {
-        const origin = req.nextUrl.origin;
+        const origin = pickBaseUrl(process.env.BASE_URL, req.nextUrl.origin);
         const def = parsed.data;
         const items = def.fields
           .map((f) => {

@@ -5,6 +5,7 @@ import { sendSubmissionNotification } from "@/lib/email";
 import { checkSubmissionAllowance, recordQuotaRejection } from "@/lib/billing";
 import { gaEventForUser } from "@/lib/analytics";
 import { notifyNewSubmission } from "@/lib/telegram";
+import { pickBaseUrl } from "@/lib/app-url";
 import {
   HONEYPOT_FIELD,
   RESERVED_FIELDS,
@@ -123,7 +124,7 @@ export const POST = withApiErrors("api/endpoint", async function POST(req: NextR
   await notifyNewSubmission({
     formTitle: form.title,
     formId,
-    detailUrl: `${req.nextUrl.origin}/dashboard/forms/${formId}/submissions`,
+    detailUrl: `${pickBaseUrl(process.env.BASE_URL, req.nextUrl.origin)}/dashboard/forms/${formId}/submissions`,
   }).catch(() => {});
 
   // Optional creator notification — a mail failure must never fail the submission.
@@ -144,7 +145,7 @@ export const POST = withApiErrors("api/endpoint", async function POST(req: NextR
         formTitle: form.title,
         submittedAt: created.submittedAt,
         items,
-        detailUrl: `${req.nextUrl.origin}/dashboard/forms/${formId}/submissions/${created.submissionId}`,
+        detailUrl: `${pickBaseUrl(process.env.BASE_URL, req.nextUrl.origin)}/dashboard/forms/${formId}/submissions/${created.submissionId}`,
       });
     } catch (err) {
       console.error("endpoint notification failed:", err instanceof Error ? err.message : err);

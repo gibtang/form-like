@@ -1,12 +1,12 @@
 "use server";
 
 import { AuthError } from "next-auth";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { signIn } from "@/auth";
 import { gaEvent } from "@/lib/analytics";
+import { appBaseUrl } from "@/lib/app-url";
 import {
   createUserWithPassword,
   requestPasswordReset,
@@ -32,12 +32,6 @@ function safeNext(formData: FormData): string | null {
   return /^\/(?!\/)/.test(value) ? value : null;
 }
 
-async function origin(): Promise<string> {
-  const h = await headers();
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  const host = h.get("host") ?? "localhost:3000";
-  return `${proto}://${host}`;
-}
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = credentialsSchema.safeParse(Object.fromEntries(formData));
@@ -102,7 +96,7 @@ export async function signupAction(_prev: FormState, formData: FormData): Promis
       name: parsed.data.name,
       email: parsed.data.email,
       password: parsed.data.password,
-      origin: await origin(),
+      origin: await appBaseUrl(),
     });
     verificationEmailSent = result.verificationEmailSent;
   } catch (err) {
@@ -123,7 +117,7 @@ export async function signupAction(_prev: FormState, formData: FormData): Promis
 export async function resendVerificationAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = z.string().email().safeParse(formData.get("email"));
   if (!email.success) return { error: "Enter a valid email address" };
-  const sent = await resendVerificationEmail(email.data, await origin());
+  const sent = await resendVerificationEmail(email.data, await appBaseUrl());
   if (sent) return { info: "If that account needs verification, a new email is on its way." };
   return { error: "Email sending is unavailable on this instance. Contact the administrator." };
 }
@@ -131,7 +125,7 @@ export async function resendVerificationAction(_prev: FormState, formData: FormD
 export async function forgotPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = z.string().email("Enter a valid email address").safeParse(formData.get("email"));
   if (!email.success) return { error: "Enter a valid email address" };
-  const result = await requestPasswordReset(email.data, await origin());
+  const result = await requestPasswordReset(email.data, await appBaseUrl());
   if (result === "unavailable") {
     return { error: "Email sending is unavailable on this instance. Contact the administrator." };
   }
