@@ -56,7 +56,7 @@ Structured output validation must also check field references, accepted types, l
 
 Release the application under Apache-2.0, following Postdrop's distribution model. Include self-hosting documentation, Docker configuration, a usable generic starter prompt, and example environment settings. Self-hosters provide their own OpenAI and TypeSafe API keys and may replace the starter prompt.
 
-The hosted deployment uses Gibson's private generation instructions through server-only environment configuration loaded from an uncommitted `.env` file or the deployment environment. Public source, examples, client bundles, and returned error details must not contain those instructions or model API keys. Example configuration contains a placeholder for the private override. The starter prompt remains independently usable when no override is provided.
+The hosted deployment uses The owner's private generation instructions through server-only environment configuration loaded from an uncommitted `.env` file or the deployment environment. Public source, examples, client bundles, and returned error details must not contain those instructions or model API keys. Example configuration contains a placeholder for the private override. The starter prompt remains independently usable when no override is provided.
 
 ## Accounts and email
 
