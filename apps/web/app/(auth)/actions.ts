@@ -13,6 +13,7 @@ import {
   resendVerificationEmail,
   resetPassword,
 } from "@/lib/auth-user";
+import { notifyNewUser } from "@/lib/telegram";
 
 const credentialsSchema = z.object({
   email: z.string().email("Enter a valid email address"),
@@ -99,6 +100,8 @@ export async function signupAction(_prev: FormState, formData: FormData): Promis
       origin: await appBaseUrl(),
     });
     verificationEmailSent = result.verificationEmailSent;
+    // Fire-and-forget ops ping; never blocks or fails signup.
+    void notifyNewUser({ email: result.user.email }).catch(() => {});
   } catch (err) {
     if (err instanceof Error && err.message === "EMAIL_EXISTS") {
       return { error: "An account with this email already exists. Sign in instead." };
