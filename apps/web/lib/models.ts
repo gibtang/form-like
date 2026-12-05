@@ -87,6 +87,8 @@ export interface FormDoc {
   endpointEnabled: boolean;
   endpointKeyHash: string | null;
   endpointWhitelist: string[] | null;
+  /** Sha256 of the guest claim token; null once the form is claimed (issue #49). */
+  claimTokenHash: string | null;
   closedAt: Date | null;
   archivedAt: Date | null;
   createdAt: Date;
@@ -127,6 +129,14 @@ export interface ApiTokenDoc {
 /** Casts a stored string id (e.g. a serialized user id) back to ObjectId. */
 export function toId(id: string): ObjectId {
   return new ObjectId(id);
+}
+
+export const GUEST_OWNER_PREFIX = "guest:";
+
+/** Guest-published forms are owned by a random pseudo-account id until an
+ * authenticated visitor presents the matching claim token. */
+export function isGuestOwner(ownerId: string): boolean {
+  return ownerId.startsWith(GUEST_OWNER_PREFIX);
 }
 
 type UpdateSpec = Record<string, unknown>;
@@ -310,6 +320,7 @@ export const Form = new Model<FormDoc>("forms", () => ({
   endpointEnabled: false,
   endpointKeyHash: null,
   endpointWhitelist: null,
+  claimTokenHash: null,
   closedAt: null,
   archivedAt: null,
   createdAt: new Date(),

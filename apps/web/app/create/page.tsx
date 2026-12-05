@@ -4,6 +4,7 @@ import type { FormDefinition } from "@/lib/form-schema";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { DraftEditor } from "../dashboard/forms/[formId]/editor";
 import { CreateStartPing } from "./create-start-ping";
+import { appBaseUrl } from "@/lib/app-url";
 
 export const metadata = { title: "Create a form" };
 
@@ -32,11 +33,12 @@ const STARTER: FormDefinition = {
  */
 export default async function CreatePage() {
   const session = await auth();
+  const origin = await appBaseUrl();
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <div className="flex-1">
-        <DraftEditor mode="guest" authed={!!session?.user?.id} initialDefinition={STARTER} />
+        <DraftEditor mode="guest" authed={!!session?.user?.id} initialDefinition={STARTER} origin={origin} />
         <CreateStartPing />
       </div>
       <SiteFooter />

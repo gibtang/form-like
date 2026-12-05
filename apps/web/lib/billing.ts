@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Form, Submission, User, toId, type UserDoc } from "./models";
+import { Form, Submission, User, isGuestOwner, toId, type UserDoc } from "./models";
 import { isStripeConfigured, stripe } from "./stripe";
 
 /**
@@ -56,7 +56,7 @@ async function countMonthlySubmissions(ownerId: string): Promise<number> {
 
 /** Server-side gate for the submission endpoint. */
 export async function checkSubmissionAllowance(ownerId: string): Promise<{ allowed: boolean; pro: boolean }> {
-  const user = await User.findOne({ _id: toId(ownerId) }, { projection: { subscriptionStatus: 1, proUntil: 1 } });
+  const user = isGuestOwner(ownerId) ? null : await User.findOne({ _id: toId(ownerId) }, { projection: { subscriptionStatus: 1, proUntil: 1 } });
   if (user && isPro(user)) return { allowed: true, pro: true };
   const used = await countMonthlySubmissions(ownerId);
   return { allowed: used < FREE_SUBMISSIONS_PER_MONTH, pro: false };
@@ -64,6 +64,7 @@ export async function checkSubmissionAllowance(ownerId: string): Promise<{ allow
 
 /** Records a rejected over-cap submission for the owner's dashboard. */
 export async function recordQuotaRejection(ownerId: string): Promise<void> {
+  if (isGuestOwner(ownerId)) return; // guests have no User row to record against
   const month = new Date().toISOString().slice(0, 7);
   await User.updateOne(
     { _id: toId(ownerId), quotaRejectedMonth: { $ne: month } },

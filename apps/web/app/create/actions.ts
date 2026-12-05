@@ -1,10 +1,13 @@
 "use server";
 
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth-user";
 import { connectDb } from "@/lib/db";
-import { Form } from "@/lib/models";
-import { newId } from "@/lib/ids";
+import { Form, FormVersion, GUEST_OWNER_PREFIX, isGuestOwner } from "@/lib/models";
+import { c32hex, isId, newId } from "@/lib/ids";
+import { sha256Hex, randomToken } from "@/lib/crypto";
+import { gaEvent } from "@/lib/analytics";
 import { validateFormDefinition, type FormDefinition, type DefinitionIssue } from "@/lib/form-schema";
 import { generateFormProposal } from "@/lib/ai/generate";
 import type { ProposalResult } from "@/lib/ai/generate";
@@ -64,4 +67,91 @@ export async function proposeGuestAction(prompt: string, current: FormDefinition
 async function guestIp(): Promise<string> {
   const h = await headers();
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip")?.trim() || "unknown";
+}
+
+export interface GuestPublishResult {
+  ok: boolean;
+  formId?: string;
+  /** Raw claim token — shown once, then lives only in the creator's browser storage. */
+  claimToken?: string;
+  issues?: DefinitionIssue[];
+  error?: string;
+}
+
+/**
+ * Publishes a guest-built form without an account (issue #49): the form is
+ * owned by a random pseudo-account id, its first version goes live at the
+ * public link, and the returned claim token is the only way to later move
+ * the form (and its submissions) into a real account. The token is stored
+ * hashed, so knowing the public URL claims nothing.
+ */
+export async function publishGuestAction(definition: FormDefinition): Promise<GuestPublishResult> {
+  const { ok, issues } = validateFormDefinition(definition);
+  if (!ok) return { ok: false, issues };
+  if (definition.fields.length === 0) {
+    return { ok: false, error: "Add at least one field before publishing." };
+  }
+
+  const claimToken = randomToken();
+  await connectDb();
+  const formId = newId("frm_");
+  const version = await FormVersion.create({
+    formId,
+    versionNumber: 1,
+    definition: { title: definition.title, description: definition.description ?? null, fields: definition.fields },
+  });
+  await Form.create({
+    formId,
+    ownerId: GUEST_OWNER_PREFIX + c32hex(),
+    title: definition.title,
+    draft: {
+      title: definition.title,
+      description: definition.description ?? null,
+      fields: definition.fields,
+    },
+    status: "published",
+    versionCounter: 1,
+    latestVersionId: version.versionId,
+    claimTokenHash: sha256Hex(claimToken),
+  });
+  await gaEvent("guest_form_published", null, { form_id: formId });
+  revalidatePath(`/f/${formId}`);
+  return { ok: true, formId, claimToken };
+}
+
+export interface GuestClaimInput {
+  formId: string;
+  token: string;
+}
+
+/**
+ * Moves guest-published forms into the signed-in visitor's account when the
+ * browser-stored claim token matches. Unknown, already-claimed (by anyone),
+ * and own-already forms are reported so the caller can clear stale storage.
+ */
+export async function claimGuestFormsAction(claims: GuestClaimInput[]): Promise<{ claimed: string[]; settled: string[] }> {
+  const user = await requireUser();
+  if (!user || claims.length === 0) return { claimed: [], settled: [] };
+  await connectDb();
+  const claimed: string[] = [];
+  const settled: string[] = [];
+  for (const { formId, token } of claims) {
+    if (!isId("frm_", formId)) continue;
+    const form = await Form.findOne({ formId }, { projection: { ownerId: 1, claimTokenHash: 1 } });
+    if (!form) continue;
+    if (form.ownerId === String(user._id)) {
+      settled.push(formId); // already this visitor's
+      continue;
+    }
+    if (!isGuestOwner(form.ownerId) || !form.claimTokenHash || form.claimTokenHash !== sha256Hex(token)) {
+      settled.push(formId); // claimed elsewhere or bad token: never retry
+      continue;
+    }
+    const moved = await Form.updateOne(
+      { formId, ownerId: form.ownerId, claimTokenHash: form.claimTokenHash },
+      { ownerId: String(user._id), claimTokenHash: null, updatedAt: new Date() },
+    );
+    if (moved.modifiedCount === 1) claimed.push(formId);
+  }
+  return { claimed, settled };
 }
