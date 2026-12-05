@@ -43,3 +43,19 @@ export async function notifyNewSubmission(ping: NewSubmissionPing): Promise<bool
   const text = `📥 New submission — ${title}\n${ping.detailUrl}`;
   return sendTelegramMessage(text);
 }
+
+const SKIPPED_USER_EMAILS: Record<string, true> = { "gibtang@gmail.com": true };
+
+export interface NewUserPing {
+  email: string;
+  /** e.g. "credentials" or "google"; omitted when unknown. */
+  provider?: string;
+}
+
+/** Feature notification: one ops-chat message per newly created account. */
+export async function notifyNewUser(ping: NewUserPing): Promise<boolean> {
+  if (SKIPPED_USER_EMAILS[ping.email.toLowerCase()]) return false;
+  const provider = ping.provider ? ` (${escapeHtml(ping.provider)})` : "";
+  const text = `🆕 Form-like new user: ${escapeHtml(ping.email)}${provider}`;
+  return sendTelegramMessage(text);
+}

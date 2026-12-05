@@ -7,21 +7,35 @@ import { authConfig, EMAIL_NOT_VERIFIED } from "./auth.config";
 import { connectDb } from "./lib/db";
 import { User } from "./lib/models";
 import { verifyPassword } from "./lib/crypto";
+import { notifyNewUser } from "./lib/telegram";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
 });
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
-  ...authConfig,
-  // Function form: the adapter calls connectDb per operation; React cache()
-  // shares one request-scoped client across those calls, and lib/db.ts's
-  // after() hook closes it post-response (no onClose — it would close the
-  // shared client mid-request between adapter ops).
-  adapter: MongoDBAdapter(connectDb, {
+export const { handlers, auth, signIn, signOut } = NextAuth(() => {
+  const mongoAdapter = MongoDBAdapter(connectDb, {
     databaseName: process.env.MONGODB_DATABASE_NAME,
-  }),
+  });
+  return {
+    ...authConfig,
+    // Function form: the adapter calls connectDb per operation; React cache()
+    // shares one request-scoped client across those calls, and lib/db.ts's
+    // after() hook closes it post-response (no onClose — it would close the
+    // shared client mid-request between adapter ops).
+    adapter: {
+      ...mongoAdapter,
+      // First-time Google sign-in creates the account here; credentials
+      // signups bypass the adapter (createUserWithPassword in lib/auth-user).
+      async createUser(user) {
+        const created = await mongoAdapter.createUser?.(user);
+        if (!created) return user;
+        // Fire-and-forget ops ping; never blocks or fails sign-in.
+        if (created?.email) void notifyNewUser({ email: created.email, provider: "google" }).catch(() => {});
+        return created;
+      },
+    },
   providers: [
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID,
@@ -76,4 +90,5 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return session;
     },
   },
+  };
 });
