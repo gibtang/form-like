@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { connectDb } from "@/lib/db";
@@ -53,6 +54,12 @@ export default async function PublicFormPage({ params }: PublicFormPageProps) {
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center p-6">
       <PublicForm formId={form.formId} versionId={version.versionId} definition={parsed.data} />
+      <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
+        Created this form?{" "}
+        <Link href={`/claim?form=${form.formId}`} className="text-[var(--accent)] hover:underline">
+          Sign in to manage its submissions
+        </Link>
+      </p>
     </main>
   );
 }

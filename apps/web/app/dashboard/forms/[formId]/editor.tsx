@@ -7,12 +7,13 @@ import { MAX_FIELDS_PER_FORM, OPERATORS_BY_SOURCE_TYPE, FIELD_TYPES, formDefinit
 import { newIdClient } from "@/lib/client-ids";
 import { FormRenderer } from "@/components/form/form-renderer";
 import { updateDraftAction, proposeAction, type DraftSaveResult } from "../../actions";
-import { createOwnedFormAction, proposeGuestAction } from "../../../create/actions";
+import { claimGuestFormsAction, createOwnedFormAction, proposeGuestAction, publishGuestAction } from "../../../create/actions";
 import type { ProposalResult } from "@/lib/ai/generate";
 import { LifecycleBar } from "./lifecycle-bar";
 import { NotifySettings } from "./notify-settings";
 import { EndpointSettings } from "./endpoint-settings";
 import { cn } from "@/lib/cn";
+import { appendGuestClaim, loadGuestClaims, removeGuestClaims } from "@/lib/guest-claims";
 
 /** Browser-storage slot for an unsaved guest draft (cleared once persisted). */
 const GUEST_DRAFT_KEY = "formlike.guestDraft";
@@ -93,7 +94,9 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
   const [proposal, setProposal] = useState<ProposalResult | null>(null);
   const [proposalAnswers, setProposalAnswers] = useState<Record<string, unknown>>({});
   const [undoSnapshot, setUndoSnapshot] = useState<FormDefinition | null>(null);
-  const [authPromptOpen, setAuthPromptOpen] = useState(false);
+  /** Guest publish result: formId whose live-links panel replaces the builder. */
+  const [guestPublished, setGuestPublished] = useState<string | null>(null);
+  const [copied, setCopied] = useState<"link" | "embed" | null>(null);
   const resumed = useRef(false);
 
   // Guest drafts persist to browser storage on every change so the draft
@@ -112,8 +115,18 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
     if (!isGuest || resumed.current) return;
     resumed.current = true;
     const stored = loadGuestDraft();
+    // Signed-in visitors first claim guest forms this browser published; the
+    // dashboard redirect below then lands them on the newest acquisition.
+    const claims = loadGuestClaims();
+    if (authed && claims.length > 0) {
+      startTransition(async () => {
+        const { claimed, settled } = await claimGuestFormsAction(claims);
+        removeGuestClaims([...claimed, ...settled]);
+        if (claimed.length > 0) router.replace(`/dashboard/forms/${claimed[claimed.length - 1]}`);
+      });
+    }
     if (!stored) {
-      storeGuestDraft(def);
+      if (!authed) storeGuestDraft(def);
       return;
     }
     setDef(stored);
@@ -232,14 +245,21 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
       }
       setSaveState(null);
       startTransition(async () => {
-        const result = await createOwnedFormAction(def);
-        if (result.ok && result.formId) {
-          clearGuestDraft();
-          router.replace(`/dashboard/forms/${result.formId}`);
+        if (authed) {
+          const result = await createOwnedFormAction(def);
+          if (result.ok && result.formId) {
+            clearGuestDraft();
+            router.replace(`/dashboard/forms/${result.formId}`);
+            return;
+          }
+          setSaveState({ ok: false, issues: result.issues ?? [], error: result.error });
           return;
         }
-        if (result.needsAuth) {
-          setAuthPromptOpen(true);
+        const result = await publishGuestAction(def);
+        if (result.ok && result.formId && result.claimToken) {
+          clearGuestDraft();
+          appendGuestClaim({ formId: result.formId, token: result.claimToken });
+          setGuestPublished(result.formId);
           return;
         }
         setSaveState({ ok: false, issues: result.issues ?? [], error: result.error });
@@ -253,6 +273,90 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
   }
 
   const issuePaths = new Set((saveState?.issues ?? []).map((i) => i.path));
+
+  function copy(text: string, which: "link" | "embed"): void {
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopied(which);
+      setTimeout(() => setCopied(null), 1500);
+    });
+  }
+
+  // Guest publish success: links, embed code and the claim path replace the builder.
+  if (isGuest && guestPublished) {
+    const publicUrl = `${origin || (typeof window !== "undefined" ? window.location.origin : "")}/f/${guestPublished}`;
+    const embedCode = `<iframe src="${publicUrl}" title="${(def.title || "Form").replace(/"/g, "&quot;")}" style="width:100%;max-width:640px;height:600px;border:0"></iframe>`;
+    const claimNext = encodeURIComponent(`/claim?form=${guestPublished}`);
+    return (
+      <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-5 p-6">
+        <div>
+          <h1 className="text-xl font-semibold text-[var(--text)]">Your form is live</h1>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            {def.title || "Untitled form"} is accepting responses — it keeps running without an account.
+          </p>
+        </div>
+        <div className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">Public link</p>
+          <div className="flex items-center gap-2">
+            <code data-testid="guest-public-link" className="flex-1 truncate rounded border border-[var(--border)] px-2 py-1 text-xs">
+              {publicUrl}
+            </code>
+            <button
+              type="button"
+              data-testid="copy-link"
+              onClick={() => copy(publicUrl, "link")}
+              className="h-8 shrink-0 rounded-md border border-[var(--border)] px-3 text-xs text-[var(--text)] hover:bg-[var(--surface)]"
+            >
+              {copied === "link" ? "Copied" : "Copy"}
+            </button>
+          </div>
+          <a href={publicUrl} target="_blank" rel="noreferrer" className="text-xs text-[var(--accent)] hover:underline">
+            Open the form ↗
+          </a>
+        </div>
+        <div className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">Embed code</p>
+          <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded border border-[var(--border)] p-2 text-xs text-[var(--text)]">{embedCode}</pre>
+          <button
+            type="button"
+            data-testid="copy-embed"
+            onClick={() => copy(embedCode, "embed")}
+            className="h-8 rounded-md border border-[var(--border)] px-3 text-xs text-[var(--text)] hover:bg-[var(--surface)]"
+          >
+            {copied === "embed" ? "Copied" : "Copy embed code"}
+          </button>
+        </div>
+        <div className="space-y-2 rounded-lg border border-[var(--accent)] bg-[var(--surface)] p-4">
+          <p className="text-sm font-medium text-[var(--text)]">Want to see the submissions?</p>
+          <p className="text-xs text-[var(--text-muted)]">
+            Create an account or sign in and this form — including every submission it has already received — moves into
+            your dashboard.
+          </p>
+          <div className="flex gap-2">
+            <Link
+              href={`/signup?next=${claimNext}`}
+              data-testid="claim-signup"
+              className="h-9 flex-1 rounded-lg bg-[var(--accent)] px-4 text-center text-sm font-medium leading-9 text-white hover:opacity-90"
+            >
+              Create account
+            </Link>
+            <Link
+              href={`/login?next=${claimNext}`}
+              className="h-9 flex-1 rounded-lg border border-[var(--border)] px-4 text-center text-sm leading-9 text-[var(--text)] hover:bg-[var(--surface)]"
+            >
+              Sign in
+            </Link>
+          </div>
+          <p className="text-[11px] text-[var(--text-muted)]">
+            A claim key for this form is saved in this browser. Clearing browser data before signing in loses the claim:
+            the public link keeps collecting, but its results can no longer be reached.
+          </p>
+        </div>
+        <Link href="/create" className="text-center text-xs text-[var(--text-muted)] hover:underline">
+          Build another form
+        </Link>
+      </main>
+    );
+  }
 
   return (
     <main className={cn("mx-auto grid max-w-6xl grid-cols-1 gap-8 p-6 lg:grid-cols-2", !isGuest && "min-h-screen")}>
@@ -272,7 +376,9 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
           <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
             <p className="text-sm font-medium text-[var(--text)]">{def.title || "Untitled form"}</p>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Draft — not saved yet. Saving keeps it in your account.
+              {authed
+                ? "Draft — not saved yet. Saving keeps it in your account."
+                : "Draft — lives in this browser. Publishing makes it live without an account."}
             </p>
           </div>
         ) : (
@@ -295,7 +401,7 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
             disabled={pending}
             className="h-9 rounded-lg bg-[var(--accent)] px-4 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
           >
-            {pending ? "Saving…" : "Save draft"}
+            {pending ? (isGuest && !authed ? "Publishing…" : "Saving…") : isGuest && !authed ? "Publish form" : "Save draft"}
           </button>
         </div>
         {saveState && (
@@ -595,52 +701,6 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
         </p>
       </section>
 
-      {isGuest && authPromptOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6"
-          onClick={() => setAuthPromptOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="save-auth-title"
-            data-testid="save-auth-prompt"
-            className="w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-lg"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="save-auth-title" className="text-lg font-semibold text-[var(--text)]">
-              Save your form
-            </h2>
-            <p className="mt-2 text-sm text-[var(--text-muted)]">
-              Create a free account and <span className="font-medium text-[var(--text)]">{def.title || "Untitled form"}</span>{" "}
-              is saved to it right after. Your draft stays in this browser until then.
-            </p>
-            <div className="mt-5 flex flex-col gap-2">
-              <Link
-                href={`/signup?next=${encodeURIComponent("/create")}`}
-                data-testid="prompt-signup"
-                className="h-9 rounded-lg bg-[var(--accent)] px-4 text-center text-sm font-medium leading-9 text-white hover:opacity-90"
-              >
-                Create account
-              </Link>
-              <Link
-                href={`/login?next=${encodeURIComponent("/create")}`}
-                data-testid="prompt-login"
-                className="h-9 rounded-lg border border-[var(--border)] px-4 text-center text-sm leading-9 text-[var(--text)] hover:bg-[var(--surface)]"
-              >
-                Sign in
-              </Link>
-              <button
-                type="button"
-                onClick={() => setAuthPromptOpen(false)}
-                className="mt-1 text-xs text-[var(--text-muted)] hover:underline"
-              >
-                Not now
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </main>
   );
 }

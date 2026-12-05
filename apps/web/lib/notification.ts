@@ -1,4 +1,4 @@
-import { Form, User, toId } from "./models";
+import { Form, User, isGuestOwner, toId } from "./models";
 
 /**
  * Submission-notification mechanics: recipient resolution, the per-form daily
@@ -19,6 +19,8 @@ export async function resolveNotificationRecipient(form: {
   ownerId: string;
 }): Promise<string | null> {
   if (form.notifyEmail) return form.notifyEmail;
+  // Guest-published forms have no account to resolve (issue #49).
+  if (isGuestOwner(form.ownerId)) return null;
   const owner = await User.findOne({ _id: toId(form.ownerId) });
   if (!owner?.email || !owner.emailVerified) return null;
   return owner.email;

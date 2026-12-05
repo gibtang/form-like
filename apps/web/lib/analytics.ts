@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
-import { User, toId } from "./models";
+import { User, isGuestOwner, toId } from "./models";
 
 /**
  * GA4 funnel events (issue #29) via Measurement Protocol. Server-only events
@@ -24,7 +24,7 @@ function excludedEmails(): Set<string> {
 /** Resolves the account email, applies the exclusion list, then sends. */
 export async function gaEventForUser(userId: string, name: string, params: Record<string, string | number> = {}): Promise<void> {
   if (!GA_ID || !GA_API_SECRET) return;
-  const user = await User.findOne({ _id: toId(userId) }, { projection: { email: 1 } });
+  const user = isGuestOwner(userId) ? null : await User.findOne({ _id: toId(userId) }, { projection: { email: 1 } });
   const email = user?.email ?? null;
   if (email && excludedEmails().has(email.toLowerCase())) return;
   await gaSend(name, email, params);
