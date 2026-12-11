@@ -1,6 +1,7 @@
 {
   "name": "form-like",
   "private": true,
+  "packageManager": "pnpm@10.15.0",
   "scripts": {
     "dev": "pnpm --filter @formlike/web dev",
     "build": "pnpm --filter @formlike/web build",
