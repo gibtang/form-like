@@ -127,6 +127,7 @@ function fieldFor(
 
   const properties = record(raw.properties);
   if (properties) {
+    unsupportedKeys(raw, ROOT_KEYWORDS, path);
     if (raw.type !== undefined && raw.type !== "object") throw new SchemaConversionError(`${path}: properties require type "object".`);
     const nestedRequired = new Set(stringList(raw.required, `${path}.required`));
     for (const [name, value] of Object.entries(properties)) {

@@ -148,6 +148,27 @@ describe("JSON Schema converter", () => {
     }
   });
 
+  it("rejects nested object constraints that flattening cannot preserve", () => {
+    const restrictions = [
+      { enum: [{ city: "Paris" }] },
+      { const: { city: "Paris" } },
+      { pattern: "^object$" },
+    ];
+    for (const restriction of restrictions) {
+      const keyword = Object.keys(restriction)[0] ?? "";
+      const address = Object.assign(
+        { type: "object", properties: { city: { type: "string" } } },
+        restriction,
+      );
+      const source = JSON.stringify({ type: "object", properties: { address } });
+      assert.throws(
+        () => schemaToFormDefinition(source),
+        (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.address") && error.message.includes(keyword),
+      );
+    }
+  });
+
+
 
   it("preserves array enum bounds and enforces empty and oversized selections", () => {
     const definition = schemaToFormDefinition(JSON.stringify({
