@@ -29,42 +29,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: |
-          node --input-type=module <<'NODE'
-          import { spawn } from 'node:child_process';
-          import { mkdirSync, watch, statSync } from 'node:fs';
-
-          const report = (path) => {
-            try {
-              console.log(`PATH ${path}: ${statSync(path).isDirectory() ? 'directory' : 'file'}`);
-            } catch {
-              console.log(`PATH ${path}: missing`);
-            }
-          };
-
-          report('apps/web');
-          report('apps/web/node_modules');
-          mkdirSync('apps/web/node_modules', { recursive: true });
-          report('apps/web/node_modules');
-          const watcher = watch('apps', { recursive: true }, (event, filename) => {
-            const path = String(filename);
-            if (path === 'web' || path === 'web/node_modules') console.log(`WATCH ${event}: ${path}`);
-          });
-          const child = spawn('pnpm', ['install', '--frozen-lockfile'], { stdio: 'inherit' });
-          child.on('error', (error) => {
-            console.error(error);
-            watcher.close();
-            process.exitCode = 1;
-          });
-          child.on('exit', (code) => {
-            setTimeout(() => {
-              report('apps/web');
-              report('apps/web/node_modules');
-              watcher.close();
-              process.exitCode = code ?? 1;
-            }, 100);
-          });
-          NODE
+        run: pnpm install --frozen-lockfile
 
       - name: Typecheck
         run: pnpm typecheck
