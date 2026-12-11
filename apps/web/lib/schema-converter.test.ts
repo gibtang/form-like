@@ -112,6 +112,7 @@ describe("JSON Schema converter", () => {
     const declarations = [
       { schema: { type: "string", format: "email", enum: ["not-an-email"] }, message: ".format" },
       { schema: { type: "number", enum: ["1"] }, message: "string enum/const" },
+      { schema: { type: "number", format: "email" }, message: ".format" },
     ];
     for (const declaration of declarations) {
       const source = JSON.stringify({ type: "object", properties: { value: declaration.schema } });
@@ -167,6 +168,27 @@ describe("JSON Schema converter", () => {
       );
     }
   });
+
+  it("rejects optional nested objects with conditional required fields", () => {
+    const source = '{"type":"object","properties":{"address":{"type":"object","properties":{"city":{"type":"string"},"line2":{"type":"string"}},"required":["city"]}}}';
+    assert.throws(
+      () => schemaToFormDefinition(source),
+      (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.address") && error.message.includes("cannot be flattened safely"),
+    );
+  });
+
+
+  it("rejects required names without matching properties", () => {
+    assert.throws(
+      () => schemaToFormDefinition('{"type":"object","properties":{"name":{"type":"string"}},"required":["missing"]}'),
+      (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$root.required") && error.message.includes("missing"),
+    );
+    assert.throws(
+      () => schemaToFormDefinition('{"type":"object","properties":{"address":{"type":"object","properties":{"city":{"type":"string"}},"required":["missing"]}}}'),
+      (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.address.required") && error.message.includes("missing"),
+    );
+  });
+
 
 
 

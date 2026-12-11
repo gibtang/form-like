@@ -34,6 +34,14 @@ function stringList(value: unknown, path: string): string[] {
   return value as string[];
 }
 
+function assertRequiredProperties(required: string[], properties: JsonObject, path: string): void {
+  const missing = required.find((name) => !Object.prototype.hasOwnProperty.call(properties, name));
+  if (missing !== undefined) {
+    throw new SchemaConversionError(`${path}: required property "${missing}" has no schema.`);
+  }
+}
+
+
 function finiteNumber(value: unknown, path: string): number | undefined {
   if (value === undefined) return undefined;
   if (typeof value !== "number" || !Number.isFinite(value)) {
@@ -129,7 +137,12 @@ function fieldFor(
   if (properties) {
     unsupportedKeys(raw, ROOT_KEYWORDS, path);
     if (raw.type !== undefined && raw.type !== "object") throw new SchemaConversionError(`${path}: properties require type "object".`);
-    const nestedRequired = new Set(stringList(raw.required, `${path}.required`));
+    const requiredNames = stringList(raw.required, `${path}.required`);
+    assertRequiredProperties(requiredNames, properties, `${path}.required`);
+    const nestedRequired = new Set(requiredNames);
+    if (!required && nestedRequired.size > 0 && Object.keys(properties).length > 1) {
+      throw new SchemaConversionError(`${path}: optional objects with required properties cannot be flattened safely.`);
+    }
     for (const [name, value] of Object.entries(properties)) {
       const child = record(value);
       if (!child) throw new SchemaConversionError(`${path}.properties.${name}: expected an object.`);
@@ -139,6 +152,9 @@ function fieldFor(
   }
 
   const type = raw.type;
+  if (raw.format !== undefined && type !== undefined && type !== "string") {
+    throw new SchemaConversionError(`${path}.format: formats are supported only for string fields.`);
+  }
   if (type === "array" && (raw.enum !== undefined || raw.const !== undefined)) {
     throw new SchemaConversionError(`${path}: array-level enum and const are unsupported; use items.enum for allowed values.`);
   }
@@ -223,7 +239,9 @@ export function schemaToFormDefinition(input: string): FormDefinition {
   }
   unsupportedKeys(root, ROOT_KEYWORDS, "$root");
   assertNoAdditionalProperties(root, "$root");
-  const required = new Set(stringList(root.required, "$root.required"));
+  const requiredNames = stringList(root.required, "$root.required");
+  assertRequiredProperties(requiredNames, rootProperties, "$root.required");
+  const required = new Set(requiredNames);
   const fields: FormField[] = [];
   for (const [name, value] of Object.entries(rootProperties)) {
     const property = record(value);
