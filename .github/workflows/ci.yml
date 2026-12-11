@@ -32,7 +32,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { spawn } from 'node:child_process';
-          import { watch, statSync } from 'node:fs';
+          import { mkdirSync, watch, statSync } from 'node:fs';
 
           const report = (path) => {
             try {
@@ -43,6 +43,8 @@ jobs:
           };
 
           report('apps/web');
+          report('apps/web/node_modules');
+          mkdirSync('apps/web/node_modules', { recursive: true });
           report('apps/web/node_modules');
           const watcher = watch('apps', { recursive: true }, (event, filename) => {
             const path = String(filename);
