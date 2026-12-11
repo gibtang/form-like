@@ -4,6 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Pricing",
   description: "Form-like pricing: Free with 250 submissions per month, Pro $9.99/month for unlimited submissions.",
+  alternates: { canonical: "/pricing" },
 };
 
 export default function PricingPage() {

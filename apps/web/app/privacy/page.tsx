@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy policy",
   description: "Privacy policy for Form-like.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {

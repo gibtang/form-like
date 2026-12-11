@@ -20,6 +20,10 @@ export async function generateMetadata({ params }: PublicFormPageProps): Promise
   return {
     title: form.title,
     description: form.latestVersionId ? "Fill in this form — no account needed." : undefined,
+    // Per-user UGC is never indexed (indexability policy in README, issue #55):
+    // thin pages and stale closed forms would otherwise enter the index.
+    // /f/* stays crawlable so crawlers see this noindex and drop old URLs.
+    robots: { index: false, follow: false },
   };
 }
 

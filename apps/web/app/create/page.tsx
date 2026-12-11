@@ -6,7 +6,7 @@ import { DraftEditor } from "../dashboard/forms/[formId]/editor";
 import { CreateStartPing } from "./create-start-ping";
 import { appBaseUrl } from "@/lib/app-url";
 
-export const metadata = { title: "Create a form" };
+export const metadata = { title: "Create a form", alternates: { canonical: "/create" } };
 
 const STARTER: FormDefinition = {
   title: "Untitled form",

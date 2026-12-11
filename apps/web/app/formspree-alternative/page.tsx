@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
+import { RelatedGuides } from "@/components/related-guides";
 
 export const metadata: Metadata = {
   title: "Formspree alternative — Form-like",
   description:
     "Form-like is a Formspree alternative with a free 250 submissions/month tier, a prompt-built form builder, CSV export, and Pro at $9.99/month.",
+  alternates: { canonical: "/formspree-alternative" },
 };
 
 export default function FormspreeAlternativePage() {
@@ -45,6 +47,8 @@ export default function FormspreeAlternativePage() {
           <Link href="/pricing" className="text-[var(--accent)] hover:underline">pricing page</Link>.
         </p>
       </section>
+
+      <RelatedGuides current="/formspree-alternative" />
 
       <Link
         href="/create"

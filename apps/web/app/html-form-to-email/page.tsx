@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
+import { RelatedGuides } from "@/components/related-guides";
 
 export const metadata: Metadata = {
   title: "HTML form to email — send submissions to your inbox without a backend",
   description:
     "Point any HTML form at Form-like's endpoint and every submission lands in your inbox and dashboard. Free for 250 submissions/month, no backend code.",
+  alternates: { canonical: "/html-form-to-email" },
 };
 
 export default function HtmlFormToEmailPage() {
@@ -57,6 +59,8 @@ export default function HtmlFormToEmailPage() {
           uploads. See the <Link href="/pricing" className="text-[var(--accent)] hover:underline">pricing page</Link>.
         </p>
       </section>
+
+      <RelatedGuides current="/html-form-to-email" />
 
       <Link
         href="/create"
