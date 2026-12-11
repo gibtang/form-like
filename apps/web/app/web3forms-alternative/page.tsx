@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
+import { RelatedPages } from "@/components/related-pages";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Web3Forms alternative — Form-like",
+export const metadata: Metadata = pageMetadata({
+  title: "Web3Forms alternative",
   description:
     "Form-like does what Web3Forms does — paste an access key into a static HTML form — plus a prompt-built form builder, an AI-agent MCP server, and Pro at $9.99/month.",
-};
+  path: "/web3forms-alternative",
+});
 
 const ROWS: [string, string, string][] = [
   ["Static-site HTML endpoint", "Yes — access key in a hidden field", "Yes — access key in a hidden field"],
@@ -76,6 +79,7 @@ export default function Web3FormsAlternativePage() {
       >
         Try Form-like free
       </Link>
+      <RelatedPages currentHref="/web3forms-alternative" />
     </main>
   );
 }

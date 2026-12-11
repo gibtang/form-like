@@ -16,10 +16,13 @@ export async function generateMetadata({ params }: PublicFormPageProps): Promise
   const { formId } = await params;
   await connectDb();
   const form = await Form.findOne({ formId, status: { $in: ["published", "closed"] } });
-  if (!form) return { title: "Form not found" };
+  if (!form) return { title: "Form not found", robots: { index: false } };
+  // User-generated form pages stay out of the index, closed forms included
+  // (ADR 0009). robots.txt keeps /f crawlable so crawlers can read this tag.
   return {
     title: form.title,
     description: form.latestVersionId ? "Fill in this form — no account needed." : undefined,
+    robots: { index: false, follow: true },
   };
 }
 

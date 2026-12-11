@@ -7,6 +7,14 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: { absolute: "Form-like — good forms start with a prompt" },
+  description:
+    "Describe what you want to ask, shape a thoughtful form with a prompt, and share it with one simple link.",
+  path: "/",
+});
 
 const steps = [
   {

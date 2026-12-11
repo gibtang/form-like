@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Pricing",
   description: "Form-like pricing: Free with 250 submissions per month, Pro $9.99/month for unlimited submissions.",
-};
+  path: "/pricing",
+});
 
 export default function PricingPage() {
   return (

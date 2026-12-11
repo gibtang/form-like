@@ -1,7 +1,7 @@
 import { AuthShell } from "../auth-shell";
 import { ResetPasswordForm } from "./reset-password-form";
 
-export const metadata = { title: "Set a new password" };
+export const metadata = { title: "Set a new password", robots: { index: false, follow: true } };
 
 interface ResetPasswordProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

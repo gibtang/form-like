@@ -5,8 +5,14 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { DraftEditor } from "../dashboard/forms/[formId]/editor";
 import { CreateStartPing } from "./create-start-ping";
 import { appBaseUrl } from "@/lib/app-url";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Create a form" };
+export const metadata = pageMetadata({
+  title: "Create a form",
+  description:
+    "Describe the form you need, shape it with a prompt, and publish it at one shareable link — free to start.",
+  path: "/create",
+});
 
 const STARTER: FormDefinition = {
   title: "Untitled form",

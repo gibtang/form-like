@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
+import { RelatedPages } from "@/components/related-pages";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Form backend for static sites — Form-like endpoint mode",
   description:
     "A form backend for static sites: paste one HTML snippet, collect submissions in a dashboard, export CSV, get email notifications. Free 250/month, Pro $9.99.",
-};
+  path: "/form-backend-for-static-sites",
+});
 
 export default function FormBackendForStaticSitesPage() {
   return (
@@ -67,6 +70,7 @@ export default function FormBackendForStaticSitesPage() {
       >
         Create your form
       </Link>
+      <RelatedPages currentHref="/form-backend-for-static-sites" />
     </main>
   );
 }

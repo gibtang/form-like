@@ -1,7 +1,7 @@
 import { AuthShell } from "../auth-shell";
 import { LoginForm } from "./login-form";
 
-export const metadata = { title: "Sign in" };
+export const metadata = { title: "Sign in", robots: { index: false, follow: true } };
 
 interface LoginProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

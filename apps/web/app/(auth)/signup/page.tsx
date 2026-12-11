@@ -1,7 +1,7 @@
 import { AuthShell } from "../auth-shell";
 import { SignupForm } from "./signup-form";
 
-export const metadata = { title: "Create an account" };
+export const metadata = { title: "Create an account", robots: { index: false, follow: true } };
 
 interface SignupProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
+import { RelatedPages } from "@/components/related-pages";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Formspree alternative — Form-like",
+export const metadata: Metadata = pageMetadata({
+  title: "Formspree alternative",
   description:
     "Form-like is a Formspree alternative with a free 250 submissions/month tier, a prompt-built form builder, CSV export, and Pro at $9.99/month.",
-};
+  path: "/formspree-alternative",
+});
 
 export default function FormspreeAlternativePage() {
   return (
@@ -52,6 +55,7 @@ export default function FormspreeAlternativePage() {
       >
         Start free — build your first form
       </Link>
+      <RelatedPages currentHref="/formspree-alternative" />
     </main>
   );
 }
