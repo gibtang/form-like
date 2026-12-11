@@ -79,6 +79,14 @@ describe("JSON Schema converter", () => {
     assert.equal(validationIssues(definition, { [field.fieldId]: " " }).length, 1);
     assert.equal(validationIssues(definition, { [field.fieldId]: "" }).length, 1);
 
+    const patternOnly = schemaToFormDefinition(JSON.stringify({
+      type: "object",
+      properties: { code: { type: "string", pattern: "^\\S+$" } },
+    }));
+    const patternOnlyField = patternOnly.fields[0];
+    assert.ok(patternOnlyField);
+    assert.equal(validationIssues(patternOnly, { [patternOnlyField.fieldId]: "" }).length, 1);
+
     const adversarial = schemaToFormDefinition(JSON.stringify({
       type: "object",
       properties: { code: { type: "string", pattern: "(a+)+$" } },
@@ -99,6 +107,21 @@ describe("JSON Schema converter", () => {
       (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.status"),
     );
   });
+
+  it("rejects enum metadata that would be lost during conversion", () => {
+    const declarations = [
+      { schema: { type: "string", format: "email", enum: ["not-an-email"] }, message: ".format" },
+      { schema: { type: "number", enum: ["1"] }, message: "string enum/const" },
+    ];
+    for (const declaration of declarations) {
+      const source = JSON.stringify({ type: "object", properties: { value: declaration.schema } });
+      assert.throws(
+        () => schemaToFormDefinition(source),
+        (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.value") && error.message.includes(declaration.message),
+      );
+    }
+  });
+
 
   it("rejects unsupported array item constraints and regex syntax with paths", () => {
     assert.throws(

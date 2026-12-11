@@ -70,7 +70,7 @@ function answerIssueForField(field: FormField, value: AnswerValue): string | nul
     (Array.isArray(value) && value.length === 0);
   const blankString = typeof value === "string" && value.trim() === "";
   if (field.required && (empty || blankString)) return "This field is required.";
-  if (empty) {
+  if (empty && !(typeof value === "string" && constraints.pattern !== undefined)) {
     if (field.type === "multiple_choice" && constraints.minItems !== undefined && constraints.minItems > 0) {
       return `Select at least ${constraints.minItems} options.`;
     }

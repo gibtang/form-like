@@ -158,6 +158,12 @@ function fieldFor(
     fieldType = "multiple_choice";
     options = itemValues.map((label) => ({ optionId: newIdClient("opt_"), label }));
   } else if (values) {
+    if (type !== undefined && type !== "string") {
+      throw new SchemaConversionError(`${path}: string enum/const requires type "string".`);
+    }
+    if (raw.format !== undefined) {
+      throw new SchemaConversionError(`${path}.format: format cannot be combined with string enum/const.`);
+    }
     fieldType = "single_choice";
     options = values.map((label) => ({ optionId: newIdClient("opt_"), label }));
   } else if (type === "string" || type === undefined) {
