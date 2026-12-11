@@ -69,6 +69,17 @@ export const conditionalRuleSchema = z.object({
   value: z.union([z.string(), z.number()]),
 });
 
+const fieldConstraintsSchema = z.object({
+  minLength: z.number().int().min(0).max(10_000).optional(),
+  maxLength: z.number().int().min(0).max(10_000).optional(),
+  pattern: z.string().max(500).optional(),
+  minimum: z.number().optional(),
+  maximum: z.number().optional(),
+  minItems: z.number().int().min(0).max(MAX_OPTIONS_PER_FIELD).optional(),
+  maxItems: z.number().int().min(0).max(MAX_OPTIONS_PER_FIELD).optional(),
+  integer: z.boolean().optional(),
+}).strict();
+
 export const fieldSchema = z.object({
   fieldId: fieldIdSchema,
   type: z.enum(FIELD_TYPES),
@@ -83,6 +94,8 @@ export const fieldSchema = z.object({
   placeholder: z.string().max(80).nullable().default(null),
   /** Show this field only when the rule matches the referenced answer. */
   conditionalRule: conditionalRuleSchema.nullable().default(null),
+  /** Imported JSON Schema constraints; absent on legacy and manually built fields. */
+  constraints: fieldConstraintsSchema.nullable().optional(),
 });
 
 export const formDefinitionSchema = z.object({
@@ -151,6 +164,36 @@ export function validateFormDefinition(definition: unknown): {
     if (field.type !== "rating" && field.ratingMax !== null) {
       issues.push({ path, message: "ratingMax is only valid on rating fields" });
     }
+    const constraints = field.constraints;
+    if (constraints) {
+      const textField = ["short_text", "long_text", "email", "date"].includes(field.type);
+      if (!textField && (constraints.minLength !== undefined || constraints.maxLength !== undefined || constraints.pattern !== undefined)) {
+        issues.push({ path, message: "Text constraints require a text field" });
+      }
+      if (field.type !== "number" && (constraints.minimum !== undefined || constraints.maximum !== undefined || constraints.integer)) {
+        issues.push({ path, message: "Numeric constraints require a number field" });
+      }
+      if (field.type !== "multiple_choice" && (constraints.minItems !== undefined || constraints.maxItems !== undefined)) {
+        issues.push({ path, message: "Item-count constraints require a multiple-choice field" });
+      }
+      if (constraints.minLength !== undefined && constraints.maxLength !== undefined && constraints.minLength > constraints.maxLength) {
+        issues.push({ path, message: "minLength exceeds maxLength" });
+      }
+      if (constraints.minimum !== undefined && constraints.maximum !== undefined && constraints.minimum > constraints.maximum) {
+        issues.push({ path, message: "minimum exceeds maximum" });
+      }
+      if (constraints.minItems !== undefined && constraints.maxItems !== undefined && constraints.minItems > constraints.maxItems) {
+        issues.push({ path, message: "minItems exceeds maxItems" });
+      }
+      if (constraints.pattern !== undefined) {
+        try {
+          new RegExp(constraints.pattern);
+        } catch {
+          issues.push({ path, message: "pattern must be a valid regular expression" });
+        }
+      }
+    }
+
 
     const rule = field.conditionalRule;
     if (rule) {

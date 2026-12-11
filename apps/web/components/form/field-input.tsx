@@ -29,20 +29,21 @@ export function FieldInput({ field, value, error, onChange }: FieldInputProps) {
   let control: React.ReactNode;
   switch (field.type) {
     case "short_text":
-      control = <input placeholder={ph} className={controlClasses} type="text" id={inputId} value={typeof value === "string" ? value : ""} onChange={(e) => set(e.target.value)} />;
+      control = <input placeholder={ph} className={controlClasses} type="text" id={inputId} value={typeof value === "string" ? value : ""} minLength={field.constraints?.minLength} maxLength={field.constraints?.maxLength} pattern={field.constraints?.pattern} onChange={(e) => set(e.target.value)} />;
       break;
     case "long_text":
-      control = <textarea placeholder={ph} className={cn(controlClasses, "min-h-24")} id={inputId} value={typeof value === "string" ? value : ""} onChange={(e) => set(e.target.value)} />;
+      control = <textarea placeholder={ph} className={cn(controlClasses, "min-h-24")} id={inputId} value={typeof value === "string" ? value : ""} minLength={field.constraints?.minLength} maxLength={field.constraints?.maxLength} onChange={(e) => set(e.target.value)} />;
       break;
     case "email":
-      control = <input placeholder={ph} className={controlClasses} type="email" id={inputId} value={typeof value === "string" ? value : ""} onChange={(e) => set(e.target.value)} />;
+      control = <input placeholder={ph} className={controlClasses} type="email" id={inputId} value={typeof value === "string" ? value : ""} minLength={field.constraints?.minLength} maxLength={field.constraints?.maxLength} pattern={field.constraints?.pattern} onChange={(e) => set(e.target.value)} />;
       break;
     case "number":
-      control = <input placeholder={ph} className={controlClasses} type="number" id={inputId} step="any" value={typeof value === "string" || typeof value === "number" ? String(value) : ""} onChange={(e) => set(e.target.value === "" ? null : e.target.value)} />;
+      control = <input placeholder={ph} className={controlClasses} type="number" id={inputId} step={field.constraints?.integer ? 1 : "any"} min={field.constraints?.minimum} max={field.constraints?.maximum} value={typeof value === "string" || typeof value === "number" ? String(value) : ""} onChange={(e) => set(e.target.value === "" ? null : e.target.value)} />;
       break;
     case "date":
       control = <input placeholder={ph} className={controlClasses} type="date" id={inputId} value={typeof value === "string" ? value : ""} onChange={(e) => set(e.target.value)} />;
       break;
+
     case "single_choice":
       control = (
         <div className="space-y-2" role="radiogroup" aria-label={field.label}>

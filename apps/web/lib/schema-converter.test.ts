@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { validationIssues } from "./form-eval";
+import { formToJsonSchema, SchemaConversionError, schemaToFormDefinition } from "./schema-converter";
+
+describe("JSON Schema converter", () => {
+  it("flattens nested objects and keeps required, enum, email, and numeric constraints", () => {
+    const definition = schemaToFormDefinition(JSON.stringify({
+      title: "Contact request",
+      type: "object",
+      properties: {
+        profile: {
+          type: "object",
+          required: ["email"],
+          properties: {
+            email: { type: "string", format: "email" },
+            department: { type: "string", enum: ["Sales", "Support"] },
+          },
+        },
+        age: { type: "integer", minimum: 18, maximum: 120 },
+      },
+      required: ["profile", "age"],
+    }));
+
+    assert.equal(definition.title, "Contact request");
+    assert.equal(definition.fields[0]?.label, "profile — email");
+    assert.equal(definition.fields[0]?.type, "email");
+    assert.equal(definition.fields[0]?.required, true);
+    assert.equal(definition.fields[1]?.type, "single_choice");
+    assert.equal(definition.fields[1]?.options?.map((option) => option.label).join(","), "Sales,Support");
+    assert.deepEqual(definition.fields[2]?.constraints, { integer: true, minimum: 18, maximum: 120 });
+  });
+
+  it("round-trips required, enum, bounds, and string constraints", () => {
+    const definition = schemaToFormDefinition(JSON.stringify({
+      type: "object",
+      properties: {
+        age: { type: "integer", minimum: 18, maximum: 120 },
+        role: { type: "string", enum: ["admin", "member"] },
+        code: { type: "string", minLength: 3, maxLength: 8, pattern: "^[A-Z]+$" },
+      },
+      required: ["age", "role"],
+    }));
+    const result = formToJsonSchema(definition) as {
+      properties: Record<string, Record<string, unknown>>;
+      required: string[];
+    };
+
+    assert.deepEqual(result.required, ["age", "role"]);
+    assert.equal(result.properties.age?.type, "integer");
+    assert.equal(result.properties.age?.minimum, 18);
+    assert.equal(result.properties.age?.maximum, 120);
+    assert.deepEqual(result.properties.role?.enum, ["admin", "member"]);
+    assert.equal(result.properties.code?.minLength, 3);
+    assert.equal(result.properties.code?.maxLength, 8);
+    assert.equal(result.properties.code?.pattern, "^[A-Z]+$");
+  });
+  it("enforces imported validation bounds in the shared answer contract", () => {
+    const definition = schemaToFormDefinition(JSON.stringify({
+      type: "object",
+      properties: {
+        age: { type: "integer", minimum: 18, maximum: 120 },
+        code: { type: "string", minLength: 3, maxLength: 8, pattern: "^[A-Z]+$" },
+      },
+    }));
+    const [age, code] = definition.fields;
+    assert.ok(age && code);
+    assert.equal(validationIssues(definition, { [age.fieldId]: "17", [code.fieldId]: "ab" }).length, 2);
+    assert.deepEqual(validationIssues(definition, { [age.fieldId]: "18", [code.fieldId]: "ABC" }), []);
+  });
+  it("preserves array enum bounds and enforces empty and oversized selections", () => {
+    const definition = schemaToFormDefinition(JSON.stringify({
+      type: "object",
+      properties: {
+        topics: { type: "array", items: { type: "string", enum: ["a", "b", "c"] }, minItems: 1, maxItems: 2 },
+      },
+    }));
+    const field = definition.fields[0];
+    assert.ok(field);
+    assert.equal(validationIssues(definition, {}).length, 1);
+    const options = field.options ?? [];
+    assert.deepEqual(validationIssues(definition, { [field.fieldId]: [options[0]!.optionId, options[1]!.optionId] }), []);
+    assert.equal(validationIssues(definition, { [field.fieldId]: options.map((option) => option.optionId) }).length, 1);
+  });
+
+
+
+  it("rejects keywords outside the documented subset with a path", () => {
+    assert.throws(
+      () => schemaToFormDefinition('{"type":"object","properties":{"name":{"$ref":"#/definitions/name"}}}'),
+      (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.name") && error.message.includes("$ref"),
+    );
+  });
+});

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { MAX_FIELDS_PER_FORM, OPERATORS_BY_SOURCE_TYPE, FIELD_TYPES, formDefinitionSchema, validateFormDefinition, type ConditionalOperator, type FieldType, type FormDefinition, type FormField } from "@/lib/form-schema";
 import { newIdClient } from "@/lib/client-ids";
 import { FormRenderer } from "@/components/form/form-renderer";
+import { formToJsonSchema } from "@/lib/schema-converter";
 import { updateDraftAction, proposeAction, type DraftSaveResult } from "../../actions";
 import { claimGuestFormsAction, createOwnedFormAction, proposeGuestAction, publishGuestAction } from "../../../create/actions";
 import type { ProposalResult } from "@/lib/ai/generate";
@@ -97,6 +98,7 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
   /** Guest publish result: formId whose live-links panel replaces the builder. */
   const [guestPublished, setGuestPublished] = useState<string | null>(null);
   const [copied, setCopied] = useState<"link" | "embed" | null>(null);
+  const [schemaExportOpen, setSchemaExportOpen] = useState(false);
   const resumed = useRef(false);
 
   // Guest drafts persist to browser storage on every change so the draft
@@ -396,6 +398,13 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
           </span>
           <button
             type="button"
+            onClick={() => setSchemaExportOpen((open) => !open)}
+            className="h-9 rounded-lg border border-[var(--border)] px-3 text-sm hover:bg-[var(--surface)]"
+          >
+            {schemaExportOpen ? "Hide JSON Schema" : "Export JSON Schema"}
+          </button>
+          <button
+            type="button"
             onClick={save}
             data-testid="save-draft"
             disabled={pending}
@@ -404,6 +413,18 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
             {pending ? (isGuest && !authed ? "Publishing…" : "Saving…") : isGuest && !authed ? "Publish form" : "Save draft"}
           </button>
         </div>
+        {schemaExportOpen && (
+          <section aria-label="JSON Schema export" className="space-y-2 rounded-lg border border-[var(--border)] p-4">
+            <h2 className="text-sm font-semibold">JSON Schema</h2>
+            <textarea
+              readOnly
+              aria-label="Exported JSON Schema"
+              value={JSON.stringify(formToJsonSchema(def), null, 2)}
+              className="min-h-64 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 font-mono text-xs"
+            />
+          </section>
+        )}
+
         {saveState && (
           <p
             role={saveState.ok ? "status" : "alert"}

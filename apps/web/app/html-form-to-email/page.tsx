@@ -57,6 +57,11 @@ export default function HtmlFormToEmailPage() {
           uploads. See the <Link href="/pricing" className="text-[var(--accent)] hover:underline">pricing page</Link>.
         </p>
       </section>
+      <p>
+        Build a hosted form from JSON Schema with the{" "}
+        <Link href="/tools/schema-converter" className="text-[var(--accent)] hover:underline">JSON Schema converter</Link>.
+      </p>
+
 
       <Link
         href="/create"

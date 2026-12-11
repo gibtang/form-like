@@ -43,6 +43,7 @@ Full agent-facing reference (endpoint details, error codes, MCP tools): ${base}/
 ## Public pages
 
 - [Home](${base}/): product overview; start building at ${base}/create without an account.
+- [JSON Schema converter](${base}/tools/schema-converter): convert supported JSON Schema to a hosted form and export the form definition as JSON Schema.
 - [Create a form](${base}/create): open builder; no account needed until you save.
 - [Terms of service](${base}/terms)
 - [Privacy policy](${base}/privacy)

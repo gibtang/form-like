@@ -58,6 +58,9 @@ export default function FormBackendForStaticSitesPage() {
           Form-like also builds the form itself: describe it in plain English, review an AI-generated proposal, refine
           it, and publish at a stable link like <code>form-like.com/f/&lt;formId&gt;</code>. The{" "}
           <Link href="/pricing" className="text-[var(--accent)] hover:underline">pricing page</Link> covers both.
+          Try JSON Schema with the{" "}
+          <Link href="/tools/schema-converter" className="text-[var(--accent)] hover:underline">converter</Link>.
+
         </p>
       </section>
 
