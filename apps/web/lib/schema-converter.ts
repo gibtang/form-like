@@ -1,4 +1,4 @@
-import { formDefinitionSchema, MAX_FIELDS_PER_FORM, MAX_OPTIONS_PER_FIELD, type FormDefinition, type FormField } from "./form-schema";
+import { compileSafePattern, formDefinitionSchema, MAX_FIELDS_PER_FORM, MAX_OPTIONS_PER_FIELD, type FormDefinition, type FormField } from "./form-schema";
 import { newIdClient } from "./client-ids";
 
 type JsonObject = Record<string, unknown>;
@@ -8,6 +8,7 @@ const FIELD_KEYWORDS = new Set([
   "$schema", "$id", "title", "description", "type", "format", "enum", "const", "properties", "required",
   "additionalProperties", "items", "minLength", "maxLength", "pattern", "minimum", "maximum", "minItems", "maxItems",
 ]);
+const ARRAY_ITEM_KEYWORDS = new Set(["$schema", "$id", "title", "description", "type", "enum", "const"]);
 
 export class SchemaConversionError extends Error {
   constructor(message: string) {
@@ -75,9 +76,9 @@ function jsonSchemaConstraints(schema: JsonObject, path: string): NonNullable<Fo
       throw new SchemaConversionError(`${path}.pattern: expected a string of at most 500 characters.`);
     }
     try {
-      new RegExp(schema.pattern);
+      compileSafePattern(schema.pattern);
     } catch {
-      throw new SchemaConversionError(`${path}.pattern: invalid regular expression.`);
+      throw new SchemaConversionError(`${path}.pattern: expected supported RE2-compatible regular expression syntax.`);
     }
     constraints.pattern = schema.pattern;
   }
@@ -94,12 +95,24 @@ function jsonSchemaConstraints(schema: JsonObject, path: string): NonNullable<Fo
 }
 
 function schemaEnum(schema: JsonObject, path: string): string[] | null {
-  const values = schema.enum ?? (schema.const === undefined ? undefined : [schema.const]);
-  if (values === undefined) return null;
+  const enumValues = schema.enum;
+  const constant = schema.const;
+  if (enumValues === undefined && constant === undefined) return null;
+  const values = enumValues === undefined ? [constant] : enumValues;
   if (!Array.isArray(values) || values.length === 0 || values.length > MAX_OPTIONS_PER_FIELD || values.some((value) => typeof value !== "string")) {
     throw new SchemaConversionError(`${path}: enum must contain 1–${MAX_OPTIONS_PER_FIELD} strings.`);
   }
-  return [...new Set(values as string[])];
+  const uniqueValues = [...new Set(values as string[])];
+  if (constant !== undefined) {
+    if (typeof constant !== "string") {
+      throw new SchemaConversionError(`${path}.const: only string constants are supported.`);
+    }
+    if (!uniqueValues.includes(constant)) {
+      throw new SchemaConversionError(`${path}: enum and const have no common value.`);
+    }
+    return [constant];
+  }
+  return uniqueValues;
 }
 
 function fieldFor(
@@ -132,10 +145,13 @@ function fieldFor(
 
   if (type === "array") {
     const items = record(raw.items);
-    if (!items) throw new SchemaConversionError(`${path}: arrays need items.enum with string values.`);
-    unsupportedKeys(items, FIELD_KEYWORDS, `${path}.items`);
+    if (!items) throw new SchemaConversionError(`${path}: arrays need string items with enum values.`);
+    unsupportedKeys(items, ARRAY_ITEM_KEYWORDS, `${path}.items`);
+    if (items.type !== undefined && items.type !== "string") {
+      throw new SchemaConversionError(`${path}.items.type: only string items are supported.`);
+    }
     const itemValues = schemaEnum(items, `${path}.items`);
-    if (!itemValues) throw new SchemaConversionError(`${path}: arrays need items.enum with string values.`);
+    if (!itemValues) throw new SchemaConversionError(`${path}: arrays need string items with enum values.`);
     fieldType = "multiple_choice";
     options = itemValues.map((label) => ({ optionId: newIdClient("opt_"), label }));
   } else if (values) {

@@ -1,4 +1,4 @@
-import type { FormField, FormDefinition } from "./form-schema";
+import { compileSafePattern, type FormField, type FormDefinition } from "./form-schema";
 
 /**
  * The single answer-shape + visibility + validation contract shared by the
@@ -66,9 +66,10 @@ function answerIssueForField(field: FormField, value: AnswerValue): string | nul
   const empty =
     value === undefined ||
     value === null ||
-    (typeof value === "string" && value.trim() === "") ||
+    (typeof value === "string" && value === "") ||
     (Array.isArray(value) && value.length === 0);
-  if (field.required && empty) return "This field is required.";
+  const blankString = typeof value === "string" && value.trim() === "";
+  if (field.required && (empty || blankString)) return "This field is required.";
   if (empty) {
     if (field.type === "multiple_choice" && constraints.minItems !== undefined && constraints.minItems > 0) {
       return `Select at least ${constraints.minItems} options.`;
@@ -121,7 +122,7 @@ function answerIssueForField(field: FormField, value: AnswerValue): string | nul
     }
     if (constraints.pattern !== undefined) {
       try {
-        if (!new RegExp(constraints.pattern).test(value)) return "Enter a value in the required format.";
+        if (!compileSafePattern(constraints.pattern).test(value)) return "Enter a value in the required format.";
       } catch {
         return "This field has an invalid format rule.";
       }

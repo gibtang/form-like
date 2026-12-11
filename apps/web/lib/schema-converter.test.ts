@@ -68,6 +68,53 @@ describe("JSON Schema converter", () => {
     assert.equal(validationIssues(definition, { [age.fieldId]: "17", [code.fieldId]: "ab" }).length, 2);
     assert.deepEqual(validationIssues(definition, { [age.fieldId]: "18", [code.fieldId]: "ABC" }), []);
   });
+
+  it("rejects whitespace-only pattern values and matches adversarial patterns safely", () => {
+    const definition = schemaToFormDefinition(JSON.stringify({
+      type: "object",
+      properties: { code: { type: "string", minLength: 1, pattern: "^\\S+$" } },
+    }));
+    const field = definition.fields[0];
+    assert.ok(field);
+    assert.equal(validationIssues(definition, { [field.fieldId]: " " }).length, 1);
+    assert.equal(validationIssues(definition, { [field.fieldId]: "" }).length, 1);
+
+    const adversarial = schemaToFormDefinition(JSON.stringify({
+      type: "object",
+      properties: { code: { type: "string", pattern: "(a+)+$" } },
+    }));
+    const adversarialField = adversarial.fields[0];
+    assert.ok(adversarialField);
+    assert.equal(validationIssues(adversarial, { [adversarialField.fieldId]: `${"a".repeat(10_000)}!` }).length, 1);
+  });
+
+  it("intersects const with enum and rejects an empty intersection", () => {
+    const definition = schemaToFormDefinition(JSON.stringify({
+      type: "object",
+      properties: { status: { type: "string", enum: ["pending", "ready"], const: "ready" } },
+    }));
+    assert.deepEqual(definition.fields[0]?.options?.map((option) => option.label), ["ready"]);
+    assert.throws(
+      () => schemaToFormDefinition('{"type":"object","properties":{"status":{"type":"string","enum":["pending"],"const":"ready"}}}'),
+      (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.status"),
+    );
+  });
+
+  it("rejects unsupported array item constraints and regex syntax with paths", () => {
+    assert.throws(
+      () => schemaToFormDefinition('{"type":"object","properties":{"tags":{"type":"array","items":{"type":"string","enum":["a"],"minLength":2}}}}'),
+      (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.tags.items") && error.message.includes("minLength"),
+    );
+    assert.throws(
+      () => schemaToFormDefinition('{"type":"object","properties":{"tags":{"type":"array","items":{"type":"number","enum":["1"]}}}}'),
+      (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.tags.items.type"),
+    );
+    assert.throws(
+      () => schemaToFormDefinition('{"type":"object","properties":{"code":{"type":"string","pattern":"(?=x)x"}}}'),
+      (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.code.pattern"),
+    );
+  });
+
   it("preserves array enum bounds and enforces empty and oversized selections", () => {
     const definition = schemaToFormDefinition(JSON.stringify({
       type: "object",

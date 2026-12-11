@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RE2JS } from "re2js";
 
 /**
  * The one validation contract used by direct edits, previews, publication,
@@ -27,6 +28,11 @@ export type FieldType = (typeof FIELD_TYPES)[number];
 
 export const MAX_FIELDS_PER_FORM = 30;
 export const MAX_OPTIONS_PER_FIELD = 20;
+
+export function compileSafePattern(pattern: string) {
+  return RE2JS.compile(pattern);
+}
+
 
 export const CONDITIONAL_OPERATORS = [
   "eq",
@@ -187,9 +193,9 @@ export function validateFormDefinition(definition: unknown): {
       }
       if (constraints.pattern !== undefined) {
         try {
-          new RegExp(constraints.pattern);
+          compileSafePattern(constraints.pattern);
         } catch {
-          issues.push({ path, message: "pattern must be a valid regular expression" });
+          issues.push({ path, message: "pattern must use supported RE2 syntax" });
         }
       }
     }

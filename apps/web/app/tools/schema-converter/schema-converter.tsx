@@ -147,8 +147,8 @@ export function SchemaConverter({ authed, origin }: SchemaConverterProps) {
             </button>
           </div>
           <p className="text-xs text-[var(--text-muted)]">
-            Supported: object properties, nested objects (flattened), required, string/email/date, integer/number bounds,
-            string enums, string-array enums, length, pattern, and item-count constraints. Unsupported keywords fail with a path.
+            string enums, string-array enums, length, RE2-compatible patterns, and item-count constraints.
+            Patterns use linear-time matching; lookarounds and backreferences are unsupported. Unsupported keywords fail with a path.
           </p>
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         </div>
