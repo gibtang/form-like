@@ -115,6 +115,17 @@ describe("JSON Schema converter", () => {
     );
   });
 
+  it("rejects array-level enum and const constraints", () => {
+    for (const restriction of ['"enum":["a"]', '"const":"a"']) {
+      const source = `{"type":"object","properties":{"tags":{"type":"array",${restriction},"items":{"type":"string","enum":["a","b"]}}}}`;
+      assert.throws(
+        () => schemaToFormDefinition(source),
+        (error: unknown) => error instanceof SchemaConversionError && error.message.includes("$.properties.tags") && error.message.includes("array-level enum and const"),
+      );
+    }
+  });
+
+
   it("preserves array enum bounds and enforces empty and oversized selections", () => {
     const definition = schemaToFormDefinition(JSON.stringify({
       type: "object",

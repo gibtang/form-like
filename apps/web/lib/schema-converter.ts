@@ -138,6 +138,9 @@ function fieldFor(
   }
 
   const type = raw.type;
+  if (type === "array" && (raw.enum !== undefined || raw.const !== undefined)) {
+    throw new SchemaConversionError(`${path}: array-level enum and const are unsupported; use items.enum for allowed values.`);
+  }
   const values = schemaEnum(raw, path);
   let fieldType: FormField["type"];
   let options: FormField["options"] = null;
