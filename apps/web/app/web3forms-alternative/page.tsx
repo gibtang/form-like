@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
+import { RelatedGuides } from "@/components/related-guides";
 
 export const metadata: Metadata = {
   title: "Web3Forms alternative — Form-like",
   description:
     "Form-like does what Web3Forms does — paste an access key into a static HTML form — plus a prompt-built form builder, an AI-agent MCP server, and Pro at $9.99/month.",
+  alternates: { canonical: "/web3forms-alternative" },
 };
 
 const ROWS: [string, string, string][] = [
@@ -69,6 +71,8 @@ export default function Web3FormsAlternativePage() {
           <Link href="/pricing" className="text-[var(--accent)] hover:underline">pricing page</Link>.
         </p>
       </section>
+
+      <RelatedGuides current="/web3forms-alternative" />
 
       <Link
         href="/create"

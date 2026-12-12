@@ -117,6 +117,28 @@ chat model with structured output; control selection uses Jev through
 OpenRouter's Decisions API. The bundled starter instructions are generic and
 replaceable via `GENERATION_INSTRUCTIONS_OVERRIDE`.
 
+## Indexability policy
+
+- **Indexable:** `/`, `/create`, `/pricing`, `/terms`, `/privacy`, and the four SEO
+  guides (`/html-form-to-email`, `/form-backend-for-static-sites`,
+  `/web3forms-alternative`, `/formspree-alternative`). Each exports a
+  self-referencing `alternates.canonical` (resolved against `metadataBase`, i.e.
+  `BASE_URL` in production) — the single source of truth for scheme and host.
+  These nine pages are exactly the set in `app/sitemap.ts`: sitemap equals the
+  indexable set.
+- **Noindex:** every route that exists for one visitor, not the public corpus:
+  `/f/[formId]` (thin per-user UGC; closed forms would otherwise linger in the
+  index), the `(auth)` screens, `/claim`, and everything under `/dashboard` and
+  `/api` (the latter two also disallowed in `robots.txt`). They render
+  `<meta name="robots" content="noindex">`. `/f/*` and `(auth)` stay crawlable so
+  crawlers can see the noindex and drop previously indexed URLs.
+- **Sitemap dates:** `lastModified` in `app/sitemap.ts` is a fixed date per page —
+  the last date the page's content meaningfully changed. Never set it to the
+  build or request time.
+- **New pages:** a public page needs a canonical, a sitemap entry, and a link
+  from the footer or an existing page (no orphans). A private or per-user page
+  exports `robots: { index: false, follow: false }` and stays out of the sitemap.
+
 ## License
 
 Apache-2.0 — see [LICENSE](./LICENSE).

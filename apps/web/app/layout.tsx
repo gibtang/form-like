@@ -10,6 +10,19 @@ export const metadata: Metadata = {
   },
   description:
     "Describe what you want to ask, shape a thoughtful form with a prompt, and share it with one simple link.",
+  openGraph: {
+    siteName: "Form-like",
+    type: "website",
+    images: [
+      {
+        url: "/images/form-like-hero.jpg",
+        width: 1400,
+        height: 933,
+        alt: "Form-like — good forms start with a prompt",
+      },
+    ],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 // Owner/test accounts excluded from analytics (BUILD-BRIEF launch rules).
