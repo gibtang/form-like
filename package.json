@@ -7,5 +7,6 @@
     "build": "pnpm --filter @formlike/web build",
     "start": "pnpm --filter @formlike/web start",
     "typecheck": "pnpm --filter @formlike/web typecheck"
-  }
+  },
+  "packageManager": "pnpm@10.15.0"
 }
