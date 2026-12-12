@@ -14,7 +14,8 @@ permissions:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, mac]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
