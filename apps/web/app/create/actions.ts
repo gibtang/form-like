@@ -7,6 +7,7 @@ import { connectDb } from "@/lib/db";
 import { Form, FormVersion, GUEST_OWNER_PREFIX, isGuestOwner } from "@/lib/models";
 import { c32hex, isId, newId } from "@/lib/ids";
 import { sha256Hex, randomToken } from "@/lib/crypto";
+import { hashEndpointKey, newEndpointKey } from "@/lib/endpoint";
 import { gaEvent } from "@/lib/analytics";
 import { validateFormDefinition, type FormDefinition, type DefinitionIssue } from "@/lib/form-schema";
 import { generateFormProposal } from "@/lib/ai/generate";
@@ -117,6 +118,47 @@ export async function publishGuestAction(definition: FormDefinition): Promise<Gu
   await gaEvent("guest_form_published", null, { form_id: formId });
   revalidatePath(`/f/${formId}`);
   return { ok: true, formId, claimToken };
+}
+
+export interface EndpointPublishResult {
+  ok: boolean;
+  formId?: string;
+  key?: string;
+  needsAuth?: boolean;
+  issues?: DefinitionIssue[];
+  error?: string;
+}
+
+/** Publishes a schema-derived form with Endpoint mode and a one-time key. */
+export async function publishEndpointSchemaFormAction(definition: FormDefinition): Promise<EndpointPublishResult> {
+  const user = await requireUser();
+  if (!user) return { ok: false, needsAuth: true };
+  const validation = validateFormDefinition(definition);
+  if (!validation.ok) return { ok: false, issues: validation.issues };
+  if (definition.fields.length === 0) return { ok: false, error: "Add at least one field before publishing." };
+
+  await connectDb();
+  const formId = newId("frm_");
+  const key = newEndpointKey();
+  const version = await FormVersion.create({
+    formId,
+    versionNumber: 1,
+    definition: { title: definition.title, description: definition.description ?? null, fields: definition.fields },
+  });
+  await Form.create({
+    formId,
+    ownerId: String(user._id),
+    title: definition.title,
+    draft: { title: definition.title, description: definition.description ?? null, fields: definition.fields },
+    status: "published",
+    versionCounter: 1,
+    latestVersionId: version.versionId,
+    endpointEnabled: true,
+    endpointKeyHash: hashEndpointKey(key),
+  });
+  revalidatePath(`/f/${formId}`);
+  revalidatePath(`/dashboard/forms/${formId}`);
+  return { ok: true, formId, key };
 }
 
 export interface GuestClaimInput {

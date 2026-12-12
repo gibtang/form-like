@@ -1,4 +1,4 @@
-import type { FormField, FormDefinition } from "./form-schema";
+import { compileSafePattern, type FormField, type FormDefinition } from "./form-schema";
 
 /**
  * The single answer-shape + visibility + validation contract shared by the
@@ -62,14 +62,21 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function answerIssueForField(field: FormField, value: AnswerValue): string | null {
+  const constraints = field.constraints ?? {};
   const empty =
     value === undefined ||
     value === null ||
-    (typeof value === "string" && value.trim() === "") ||
+    (typeof value === "string" && value === "") ||
     (Array.isArray(value) && value.length === 0);
-  if (field.required) {
-    if (empty) return "This field is required.";
-  } else if (empty) {
+  const blankString = typeof value === "string" && value.trim() === "";
+  if (field.required && (empty || blankString)) return "This field is required.";
+  if (empty && !(typeof value === "string" && constraints.pattern !== undefined)) {
+    if (field.type === "multiple_choice" && constraints.minItems !== undefined && constraints.minItems > 0) {
+      return `Select at least ${constraints.minItems} options.`;
+    }
+    if (typeof value === "string" && constraints.minLength !== undefined && value.length < constraints.minLength) {
+      return `Use at least ${constraints.minLength} characters.`;
+    }
     return null;
   }
 
@@ -106,6 +113,36 @@ function answerIssueForField(field: FormField, value: AnswerValue): string | nul
     default:
       break;
   }
+  if (typeof value === "string") {
+    if (constraints.minLength !== undefined && value.length < constraints.minLength) {
+      return `Use at least ${constraints.minLength} characters.`;
+    }
+    if (constraints.maxLength !== undefined && value.length > constraints.maxLength) {
+      return `Use no more than ${constraints.maxLength} characters.`;
+    }
+    if (constraints.pattern !== undefined) {
+      try {
+        if (!compileSafePattern(constraints.pattern).test(value)) return "Enter a value in the required format.";
+      } catch {
+        return "This field has an invalid format rule.";
+      }
+    }
+  }
+  if (field.type === "number") {
+    const number = Number(value);
+    if (constraints.integer && !Number.isInteger(number)) return "Enter a whole number.";
+    if (constraints.minimum !== undefined && number < constraints.minimum) return `Enter a value of at least ${constraints.minimum}.`;
+    if (constraints.maximum !== undefined && number > constraints.maximum) return `Enter a value no greater than ${constraints.maximum}.`;
+  }
+  if (Array.isArray(value)) {
+    if (constraints.minItems !== undefined && value.length < constraints.minItems) {
+      return `Select at least ${constraints.minItems} options.`;
+    }
+    if (constraints.maxItems !== undefined && value.length > constraints.maxItems) {
+      return `Select no more than ${constraints.maxItems} options.`;
+    }
+  }
+
   return null;
 }
 

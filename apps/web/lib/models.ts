@@ -46,6 +46,17 @@ export interface FormFieldDoc {
   options: { optionId: string; label: string }[] | null;
   ratingMax: number | null;
   placeholder?: string | null;
+  constraints?: {
+    minLength?: number;
+    maxLength?: number;
+    pattern?: string;
+    minimum?: number;
+    maximum?: number;
+    minItems?: number;
+    maxItems?: number;
+    integer?: boolean;
+  } | null;
+
   conditionalRule: { fieldId: string; operator: string; value: unknown } | null;
 }
 
