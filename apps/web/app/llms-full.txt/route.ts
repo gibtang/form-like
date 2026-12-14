@@ -76,6 +76,14 @@ Canonical HTML snippet:
 - Tools: create_form, update_draft, propose_form, propose_edit, publish_form, close_form, reopen_form, archive_form, unarchive_form, list_forms, get_form_submissions.
 - AI proposals consume the account's daily AI operation quota. Form results carry editorUrl and publicUrl.
 
+## Tools
+
+- [Endpoint tester](${base}/tools/endpoint-tester): send a real test submission to any form endpoint (form-like, Formspree, Web3Forms) and read status, response body, and a plain-English diagnosis of form-backend error codes (401 invalid_key, 402 quota_reached, 403 origin_not_allowed, 409 closed, 429 rate_limited). The test POST is proxied server-side; private/internal targets are blocked.
+
+## Embeds
+
+- Place a published form inside another site's page with one iframe line: ${base}/embed/<formId>. Snippet generator and docs: ${base}/embed. Free-plan embeds render a small "Powered by form-like" link; Pro removes it. Framing is allowed via CSP frame-ancestors on the /embed route only. Validation, quotas, closed-form handling, and per-form rate limits are identical to the public page.
+
 ## Guides
 
 - [HTML form to email](${base}/html-form-to-email)

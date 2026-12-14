@@ -37,6 +37,7 @@ Full agent-facing reference (endpoint details, error codes, MCP tools): ${base}/
 
 - End user has form HTML already (or the agent is writing a static site): use Endpoint mode with the snippet above. No account needed by the agent; the site owner creates the form and supplies the form id + access key.
 - End user wants a hosted form page at a stable link: use the builder — guest drafts at /create, or MCP create_form/propose_form + publish_form with a Bearer token. Respondents answer at /f/<formId>.
+- End user wants the form inside their own page (contact section, jobs page): embed it with one iframe line at ${base}/embed/<formId>. Free-plan embeds carry a small "Powered by form-like" link; Pro removes it.
 - Agents operating forms programmatically for an existing account (create drafts, AI proposals, publish lifecycle, read submissions): use the MCP server at /api/mcp.
 - Free plan: 250 submissions/month per account across all forms (hard stop, resets monthly UTC). Pro $9.99/month: unlimited submissions + file uploads. Pricing page: /pricing.
 
@@ -44,6 +45,8 @@ Full agent-facing reference (endpoint details, error codes, MCP tools): ${base}/
 
 - [Home](${base}/): product overview; start building at ${base}/create without an account.
 - [JSON Schema converter](${base}/tools/schema-converter): convert supported JSON Schema to a hosted form and export the form definition as JSON Schema.
+- [Endpoint tester](${base}/tools/endpoint-tester): send a real test submission to any form endpoint and read status, response body, and a plain-English diagnosis.
+- [Embed a form](${base}/embed): one-line iframe snippet for placing a published form on any website, with sizing and CSP notes.
 - [Create a form](${base}/create): open builder; no account needed until you save.
 - [Terms of service](${base}/terms)
 - [Privacy policy](${base}/privacy)
