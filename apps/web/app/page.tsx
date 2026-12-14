@@ -187,6 +187,9 @@ export default function HomePage() {
           <Link href="/form-backend-for-static-sites">Static-site form backend</Link>
           <Link href="/web3forms-alternative">Web3Forms alternative</Link>
           <Link href="/formspree-alternative">Formspree alternative</Link>
+          <Link href="/tools/schema-converter">Schema converter</Link>
+          <Link href="/tools/endpoint-tester">Endpoint tester</Link>
+          <Link href="/embed">Embed a form</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
