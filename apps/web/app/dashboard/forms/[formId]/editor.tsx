@@ -13,6 +13,7 @@ import type { ProposalResult } from "@/lib/ai/generate";
 import { LifecycleBar } from "./lifecycle-bar";
 import { NotifySettings } from "./notify-settings";
 import { EndpointSettings } from "./endpoint-settings";
+import { EmbedSettings } from "./embed-settings";
 import { cn } from "@/lib/cn";
 import { appendGuestClaim, loadGuestClaims, removeGuestClaims } from "@/lib/guest-claims";
 
@@ -71,6 +72,7 @@ interface DraftEditorProps {
   notifyEnabled?: boolean;
   notifyDisabledReason?: string | null;
   endpoint?: { enabled: boolean; hasKey: boolean; whitelist: string[] };
+  embed?: { pro: boolean };
   origin?: string;
   lifecycle?: {
     status: string;
@@ -82,7 +84,7 @@ interface DraftEditorProps {
   authed?: boolean;
 }
 
-export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail = null, notifyEnabled = false, notifyDisabledReason = null, endpoint, origin = "", lifecycle, authed = false }: DraftEditorProps) {
+export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail = null, notifyEnabled = false, notifyDisabledReason = null, endpoint, embed, origin = "", lifecycle, authed = false }: DraftEditorProps) {
   const isGuest = mode === "guest";
   const router = useRouter();
   const [def, setDef] = useState<FormDefinition>(initialDefinition);
@@ -491,6 +493,10 @@ export function DraftEditor({ mode, formId = "", initialDefinition, notifyEmail 
 
         {!isGuest && endpoint && origin && (
           <EndpointSettings formId={formId} origin={origin} initial={endpoint} />
+        )}
+
+        {!isGuest && embed && origin && formId && lifecycle?.status === "published" && (
+          <EmbedSettings formId={formId} origin={origin} pro={embed.pro} />
         )}
 
         {!isGuest && (

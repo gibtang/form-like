@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth-user";
 import { connectDb } from "@/lib/db";
 import { Form, FormVersion } from "@/lib/models";
 import { formDefinitionSchema, type FormDefinition } from "@/lib/form-schema";
+import { isPro } from "@/lib/billing";
 import { DraftEditor } from "./editor";
 
 export const metadata = { title: "Edit form" };
@@ -43,6 +44,7 @@ export default async function FormEditorPage({ params }: { params: Promise<{ for
         hasKey: Boolean(form.endpointKeyHash),
         whitelist: form.endpointWhitelist ?? [],
       }}
+      embed={{ pro: isPro(user) }}
       origin={process.env.BASE_URL ?? "http://localhost:3000"}
       lifecycle={{
         status: form.status,

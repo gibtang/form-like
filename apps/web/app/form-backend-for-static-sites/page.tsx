@@ -61,8 +61,11 @@ export default function FormBackendForStaticSitesPage() {
           it, and publish at a stable link like <code>form-like.com/f/&lt;formId&gt;</code>. The{" "}
           <Link href="/pricing" className="text-[var(--accent)] hover:underline">pricing page</Link> covers both.
           Try JSON Schema with the{" "}
-          <Link href="/tools/schema-converter" className="text-[var(--accent)] hover:underline">converter</Link>.
-
+          <Link href="/tools/schema-converter" className="text-[var(--accent)] hover:underline">converter</Link>
+          . Shipping the endpoint? Verify it first with the{" "}
+          <Link href="/tools/endpoint-tester" className="text-[var(--accent)] hover:underline">free endpoint tester</Link>
+          , or put the form itself on any page with{" "}
+          <Link href="/embed" className="text-[var(--accent)] hover:underline">one iframe line</Link>.
         </p>
       </section>
 
