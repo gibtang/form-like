@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
 
+import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
+
 /**
  * llms-full.txt — the complete agent-facing reference (issue #27): endpoint
  * mode details, error codes, field behavior, builder flow, MCP tools.
@@ -21,14 +23,9 @@ Production instance: ${base}
 2. Dashboard shows the action URL ${base}/api/endpoint/<formId> and an access key, shown exactly once (regenerate/revoke any time; stored hashed server-side).
 3. Submit from any static HTML form or fetch call. No backend code on the site.
 
-Canonical HTML snippet:
+Canonical HTML snippet (identical in README, dashboard, and /llms.txt):
 
-<form action="${base}/api/endpoint/YOUR_FORM_ID" method="POST">
-  <input type="hidden" name="formlike_key" value="YOUR_ACCESS_KEY">
-  <input type="text" name="name" required>
-  <input type="email" name="email" required>
-  <button type="submit">Send</button>
-</form>
+${CANONICAL_ENDPOINT_SNIPPET}
 
 ### Request formats
 

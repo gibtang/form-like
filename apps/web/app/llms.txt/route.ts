@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
 
+import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
+
 /**
  * llms.txt — AI-agent discovery (workspace launch requirement). Plain facts,
  * no grammar rules.
@@ -19,14 +21,9 @@ Full agent-facing reference (endpoint details, error codes, MCP tools): ${base}/
 ## Endpoint mode for static sites
 
 - Collect submissions from any static HTML form without a backend: point the form at ${base}/api/endpoint/<formId> with an access key. Enable it in the dashboard editor under "Endpoint mode"; the access key is shown once when generated.
-- Canonical snippet (replace <formId> and <accessKey>):
+- Canonical snippet (replace YOUR_FORM_ID and YOUR_ACCESS_KEY — identical in README, dashboard, and /llms-full.txt):
 
-<form action="${base}/api/endpoint/<formId>" method="POST">
-  <input type="hidden" name="formlike_key" value="<accessKey>">
-  <input type="text" name="name" required>
-  <input type="email" name="email" required>
-  <button type="submit">Send</button>
-</form>
+${CANONICAL_ENDPOINT_SNIPPET}
 
 - Accepts application/x-www-form-urlencoded, multipart/form-data, and JSON POSTs. JSON responses: {"ok":true,"submissionId":"..."} on success; {"ok":false,"error":"..."} on failure (401 invalid_key, 402 quota_reached, 403 origin_not_allowed, 404 not_found, 409 closed, 422 upload_requires_pro, 429 rate_limited).
 - Plain HTML posts redirect to a hosted result page. Submissions land in the same dashboard table, CSV export, and optional per-form email notification as published-form submissions.
