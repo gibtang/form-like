@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { connectDb } from "@/lib/db";
 import { Form, Submission, User } from "@/lib/models";
 import { sendSubmissionNotification } from "@/lib/email";
@@ -117,7 +117,8 @@ export const POST = withApiErrors("api/endpoint", async function POST(req: NextR
   }
 
   const created = await Submission.create({ formId, versionId: null, answers });
-  await gaEventForUser(form.ownerId, "submission_received", { form_id: formId });
+  // Analytics must not delay a public submission — fire after the response.
+  after(() => gaEventForUser(form.ownerId, "submission_received", { form_id: formId }));
 
   // Feature ping — one Telegram message to the ops chat per recorded
   // submission. A ping failure must never fail the submission.
