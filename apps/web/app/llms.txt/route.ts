@@ -44,6 +44,7 @@ Full agent-facing reference (endpoint details, error codes, MCP tools): ${base}/
 ## Public pages
 
 - [Home](${base}/): product overview; start building at ${base}/create without an account.
+- [Changelog](${base}/changelog): what's new on Form-like, newest first — features, tools, and fixes in plain language.
 - [JSON Schema converter](${base}/tools/schema-converter): convert supported JSON Schema to a hosted form and export the form definition as JSON Schema.
 - [Endpoint tester](${base}/tools/endpoint-tester): send a real test submission to any form endpoint and read status, response body, and a plain-English diagnosis.
 - [Embed a form](${base}/embed): one-line iframe snippet for placing a published form on any website, with sizing and CSP notes.
