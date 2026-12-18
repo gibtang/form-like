@@ -56,6 +56,7 @@ export function SiteFooter() {
         <Link href="/formspree-alternative">Formspree alternative</Link>
         <Link href="/tools/schema-converter">Schema converter</Link>
         <Link href="/tools/endpoint-tester">Endpoint tester</Link>
+        <Link href="/tools/wcag-checker">WCAG form checker</Link>
         <Link href="/embed">Embed a form</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/privacy">Privacy</Link>
