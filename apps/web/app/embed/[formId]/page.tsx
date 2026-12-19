@@ -6,6 +6,7 @@ import { isPro } from "@/lib/billing";
 import { formDefinitionSchema } from "@/lib/form-schema";
 import { PublicForm } from "@/app/f/[formId]/public-form";
 import { EmbedAttribution } from "@/components/embed-attribution";
+import { EmbedResizeReporter } from "@/components/embed-resize";
 
 export const dynamic = "force-dynamic";
 
@@ -63,6 +64,8 @@ export default async function EmbedFormPage({ params }: EmbedPageProps) {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center p-4">
+      {/* Reports document height to the host page (formlike:resize handshake). */}
+      <EmbedResizeReporter />
       <PublicForm formId={form.formId} versionId={version.versionId} definition={parsed.data} />
       <EmbedAttribution pro={pro} />
     </main>

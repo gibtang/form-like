@@ -46,6 +46,7 @@ ${CANONICAL_ENDPOINT_SNIPPET}
 - [Endpoint tester](${base}/tools/endpoint-tester): send a real test submission to any form endpoint and read status, response body, and a plain-English diagnosis.
 - [WCAG form checker](${base}/tools/wcag-checker): paste form HTML and get static accessibility issues (missing labels, unlabeled buttons, missing fieldsets, autocomplete, focus order) with WCAG success-criterion references; runs client-side.
 - [Embed a form](${base}/embed): one-line iframe snippet for placing a published form on any website, with sizing and CSP notes.
+- [Embed SDK](${base}/sdk): docs for the open-source @form-like/html npm package — embedForm() mounts a published form with automatic postMessage resizing; dependency-free ES module, source at packages/html in the GitHub repo.
 - [Create a form](${base}/create): open builder; no account needed until you save.
 - [Terms of service](${base}/terms)
 - [Privacy policy](${base}/privacy)

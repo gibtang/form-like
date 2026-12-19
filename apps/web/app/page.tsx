@@ -191,6 +191,7 @@ export default function HomePage() {
           <Link href="/tools/schema-converter">Schema converter</Link>
           <Link href="/tools/endpoint-tester">Endpoint tester</Link>
           <Link href="/embed">Embed a form</Link>
+          <Link href="/sdk">Embed SDK</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>

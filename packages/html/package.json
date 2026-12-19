@@ -1,0 +1,43 @@
+{
+  "name": "@form-like/html",
+  "version": "0.1.0",
+  "description": "Dependency-free embed SDK for Form-like: drop a published form into any page via iframe with automatic postMessage resizing.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gibtang/form-like.git",
+    "directory": "packages/html"
+  },
+  "homepage": "https://form-like.com/sdk",
+  "bugs": "https://github.com/gibtang/form-like/issues",
+  "keywords": [
+    "form",
+    "forms",
+    "embed",
+    "iframe",
+    "form-backend",
+    "formlike",
+    "static-site"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  }
+}
