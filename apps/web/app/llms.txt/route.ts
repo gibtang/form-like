@@ -44,6 +44,7 @@ ${CANONICAL_ENDPOINT_SNIPPET}
 - [Changelog](${base}/changelog): what's new on Form-like, newest first — features, tools, and fixes in plain language.
 - [JSON Schema converter](${base}/tools/schema-converter): convert supported JSON Schema to a hosted form and export the form definition as JSON Schema.
 - [Endpoint tester](${base}/tools/endpoint-tester): send a real test submission to any form endpoint and read status, response body, and a plain-English diagnosis.
+- [WCAG form checker](${base}/tools/wcag-checker): paste form HTML and get static accessibility issues (missing labels, unlabeled buttons, missing fieldsets, autocomplete, focus order) with WCAG success-criterion references; runs client-side.
 - [Embed a form](${base}/embed): one-line iframe snippet for placing a published form on any website, with sizing and CSP notes.
 - [Create a form](${base}/create): open builder; no account needed until you save.
 - [Terms of service](${base}/terms)
