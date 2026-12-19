@@ -41,6 +41,13 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     links: [{ href: "/tools/wcag-checker", label: "Open the accessibility checker" }],
   },
   {
+    date: "2026-12-19",
+    title: "New: free HTML form templates you can copy right now",
+    summary:
+      "Browse a library of ready-made form templates — contact, RSVP, job application, bug report, and more. See a live demo, copy the HTML, paste it into your site, and submissions start arriving. No signup needed, and every template includes its JSON Schema.",
+    links: [{ href: "/templates", label: "Browse the form templates" }],
+  },
+  {
     date: "2026-12-14",
     title: "Embed your forms on any website",
     summary:

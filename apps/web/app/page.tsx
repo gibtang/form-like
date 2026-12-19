@@ -173,6 +173,9 @@ export default function HomePage() {
           <h2>Your next good question<br />is just a sentence away.</h2>
         </div>
         <Link href="/create" className="closing-cta">Make a form <ArrowRight size={16} aria-hidden="true" /></Link>
+        <p className="mt-4 text-sm">
+          Need plain HTML instead? <Link href="/templates" className="underline">Browse free form templates</Link> — copy, paste, done.
+        </p>
         <div className="closing-shape closing-shape-one" aria-hidden="true" />
         <div className="closing-shape closing-shape-two" aria-hidden="true" />
       </section>
@@ -190,6 +193,7 @@ export default function HomePage() {
           <Link href="/formspree-alternative">Formspree alternative</Link>
           <Link href="/tools/schema-converter">Schema converter</Link>
           <Link href="/tools/endpoint-tester">Endpoint tester</Link>
+          <Link href="/templates">Form templates</Link>
           <Link href="/embed">Embed a form</Link>
           <Link href="/sdk">Embed SDK</Link>
           <Link href="/terms">Terms</Link>

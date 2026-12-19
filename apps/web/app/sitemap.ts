@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { FORM_TEMPLATES } from "@/lib/templates";
 
 /**
  * lastmod is the date a page's content last meaningfully changed (see git
@@ -23,6 +24,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/tools/wcag-checker`, lastModified: lastmod("2026-12-18"), changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/embed`, lastModified: lastmod("2026-12-14"), changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/sdk`, lastModified: lastmod("2026-12-19"), changeFrequency: "monthly", priority: 0.7 },
+    // Template library (issue #68): gallery + one page per template.
+    { url: `${base}/templates`, lastModified: lastmod("2026-12-19"), changeFrequency: "weekly", priority: 0.8 },
+    ...FORM_TEMPLATES.map((template) => ({
+      url: `${base}/templates/${template.id}`,
+      lastModified: lastmod("2026-12-19"),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     { url: `${base}/changelog`, lastModified: lastmod("2026-12-17"), changeFrequency: "weekly", priority: 0.7 },
 
     { url: `${base}/terms`, lastModified: lastmod("2026-11-15"), changeFrequency: "yearly", priority: 0.3 },
