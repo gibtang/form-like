@@ -27,6 +27,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-19",
+    title: "New tool: check a form for accessibility problems",
+    summary:
+      "Paste the HTML of any form into the new accessibility checker and get a plain-English list of what could trip people up — missing labels, weak contrast, missing keyboard support — with a fix for each issue. Free, no signup, nothing is stored.",
+    links: [{ href: "/tools/wcag-checker", label: "Open the accessibility checker" }],
+  },
+  {
     date: "2026-12-14",
     title: "Embed your forms on any website",
     summary:
