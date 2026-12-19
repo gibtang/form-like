@@ -58,6 +58,7 @@ export function SiteFooter() {
         <Link href="/tools/endpoint-tester">Endpoint tester</Link>
         <Link href="/tools/wcag-checker">WCAG form checker</Link>
         <Link href="/embed">Embed a form</Link>
+        <Link href="/sdk">Embed SDK</Link>
         <Link href="/terms">Terms</Link>
         <Link href="/privacy">Privacy</Link>
       </nav>

@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Runnable example 1: static page hosting a published Form-like form with
+     auto-resize. Serve it from anywhere (double-click works too) and replace
+     the form id with yours from the dashboard link /f/<formId>. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@form-like/html — static page example</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Newsletter</h1>
+    <p>One call embeds the form; the iframe resizes itself as respondents progress.</p>
+    <div id="newsletter"></div>
+    <script type="module">
+      import { embedForm } from "https://esm.sh/@form-like/html";
+      embedForm({
+        formId: "frm_0123456789abcdef0123456789abcdef", // ← your form id
+        target: "#newsletter",
+        height: 600,
+      });
+    </script>
+  </body>
+</html>
