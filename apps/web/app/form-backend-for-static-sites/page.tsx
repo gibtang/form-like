@@ -4,7 +4,7 @@ import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
 import { RelatedGuides } from "@/components/related-guides";
 
 export const metadata: Metadata = {
-  title: "Form backend for static sites — Form-like endpoint mode",
+  title: "Form backend for static sites",
   description:
     "A form backend for static sites: paste one HTML snippet, collect submissions in a dashboard, export CSV, get email notifications. Free 250/month, Pro $9.99.",
   alternates: { canonical: "/form-backend-for-static-sites" },

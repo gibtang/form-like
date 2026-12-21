@@ -4,7 +4,7 @@ import { FORM_TEMPLATES } from "@/lib/templates";
 import { TemplateLibrary } from "./template-library";
 
 export const metadata: Metadata = {
-  title: "Free HTML form templates — copy, paste, done — Form-like",
+  title: "Free HTML form templates — copy, paste, done",
   description:
     "Working HTML form templates you can copy and paste right now — contact, RSVP, job application, bug report, and more. No signup; every template ships with its JSON Schema and works standalone.",
   alternates: { canonical: "/templates" },

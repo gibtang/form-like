@@ -5,7 +5,7 @@ import { embedSnippet } from "@/lib/embed";
 import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
 
 export const metadata: Metadata = {
-  title: "Embed a form on your website — Form-like",
+  title: "Embed a form on your website",
   description:
     "Embed a Form-like form on any website with a one-line iframe: sizing, CSP and frame-ancestors notes, origin whitelist interaction, and how the free-plan attribution works.",
 };
