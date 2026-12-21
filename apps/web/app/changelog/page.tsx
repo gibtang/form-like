@@ -4,7 +4,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { CHANGELOG_ENTRIES, formatDate, groupByMonth } from "@/lib/changelog";
 
 export const metadata: Metadata = {
-  title: "What's new at Form-like — product changelog",
+  title: "What's new",
   description:
     "Every update to Form-like, newest first: form features, tools, embedding, and fixes — explained in plain language.",
   alternates: { canonical: "/changelog" },

@@ -4,7 +4,7 @@ import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
 import { RelatedGuides } from "@/components/related-guides";
 
 export const metadata: Metadata = {
-  title: "Formspree alternative — Form-like",
+  title: "Formspree alternative",
   description:
     "Form-like is a Formspree alternative with a free 250 submissions/month tier, a prompt-built form builder, CSV export, and Pro at $9.99/month.",
   alternates: { canonical: "/formspree-alternative" },

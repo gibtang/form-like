@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: TemplatePageProps): Promise<M
   const template = templateById(id);
   if (!template) return {};
   return {
-    title: `${template.name} — free HTML template, copy & paste — Form-like`,
+    title: `${template.name} — free HTML template, copy & paste`,
     description: `${template.description} Copy the working HTML, point it at a form-like endpoint, and start collecting submissions — no signup. JSON Schema included.`,
     alternates: { canonical: `/templates/${template.id}` },
   };

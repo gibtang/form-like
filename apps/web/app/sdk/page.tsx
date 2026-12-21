@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export const metadata: Metadata = {
-  title: "@form-like/html — embed SDK docs — Form-like",
+  title: "@form-like/html — embed SDK docs",
   description:
     "The open-source, dependency-free JavaScript SDK for embedding Form-like forms: one function call or script tag, automatic iframe resizing over postMessage, strict URL validation. Install, API reference, and runnable examples.",
   alternates: { canonical: "/sdk" },

@@ -3,7 +3,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { WcagChecker } from "./wcag-checker";
 
 export const metadata: Metadata = {
-  title: "WCAG form accessibility checker — Form-like",
+  title: "WCAG form accessibility checker",
   description: "Paste your form's HTML and get a static WCAG issue list: missing labels, unlabeled buttons, missing fieldsets, autocomplete, and focus-order problems, each with a fix.",
 };
 

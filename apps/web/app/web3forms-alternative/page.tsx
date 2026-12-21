@@ -4,7 +4,7 @@ import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
 import { RelatedGuides } from "@/components/related-guides";
 
 export const metadata: Metadata = {
-  title: "Web3Forms alternative — Form-like",
+  title: "Web3Forms alternative",
   description:
     "Form-like does what Web3Forms does — paste an access key into a static HTML form — plus a prompt-built form builder, an AI-agent MCP server, and Pro at $9.99/month.",
   alternates: { canonical: "/web3forms-alternative" },
