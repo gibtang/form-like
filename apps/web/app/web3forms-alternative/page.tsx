@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
 import { RelatedGuides } from "@/components/related-guides";
+import { FaqSection } from "@/components/faq-section";
 
 export const metadata: Metadata = {
   title: "Web3Forms alternative",
@@ -19,6 +20,25 @@ const ROWS: [string, string, string][] = [
   ["Spam basics", "Honeypot, domain whitelist", "Honeypot, origin whitelist, per-form rate limit"],
   ["File uploads", "Paid", "Pro (name, size and type stored per file)"],
   ["CSV export + dashboard", "Yes", "Yes"],
+];
+
+const FAQS = [
+  {
+    q: "What is the best free Web3Forms alternative?",
+    a: "Form-like matches Web3Forms' free 250 submissions/month and adds a prompt-built form builder, CSV export, and an MCP server for AI coding agents at no cost. Pro is $9.99/month versus Web3Forms' $12/month.",
+  },
+  {
+    q: "Do I have to change my HTML to switch from Web3Forms?",
+    a: "No. Both services use an access key in a hidden field. Replace the Web3Forms access key with your Form-like key and point the form's action at your Form-like endpoint URL — the rest of the markup stays the same.",
+  },
+  {
+    q: "Is Web3Forms still free?",
+    a: "Yes, Web3Forms has a free tier (250 submissions/month). Form-like's free tier matches that volume; the paid tiers differ: Form-like Pro is $9.99/month with unlimited submissions and file uploads, Web3Forms Pro is $12/month.",
+  },
+  {
+    q: "Which form service works with AI coding agents?",
+    a: "Form-like ships an MCP server, so coding agents can create, edit, and publish forms and read submissions through the API. Web3Forms has no equivalent.",
+  },
 ];
 
 export default function Web3FormsAlternativePage() {
@@ -70,7 +90,16 @@ export default function Web3FormsAlternativePage() {
           metadata (name, size, type) per submission — it does not email attachments. Full details on the{" "}
           <Link href="/pricing" className="text-[var(--accent)] hover:underline">pricing page</Link>.
         </p>
+        <p>
+          Also comparing{" "}
+          <Link href="/formspree-alternative" className="text-[var(--accent)] hover:underline">Formspree</Link>? Its
+          comparison covers pricing tiers, uploads and spam tooling side by side, and{" "}
+          <Link href="/html-form-to-email" className="text-[var(--accent)] hover:underline">HTML form to email</Link>{" "}
+          walks through the plain-HTML setup end to end.
+        </p>
       </section>
+
+      <FaqSection items={FAQS} />
 
       <RelatedGuides current="/web3forms-alternative" />
 
