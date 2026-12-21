@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CANONICAL_ENDPOINT_SNIPPET } from "@/lib/endpoint-snippet";
 import { RelatedGuides } from "@/components/related-guides";
+import { FaqSection } from "@/components/faq-section";
 
 export const metadata: Metadata = {
   title: "HTML form to email — send submissions to your inbox without a backend",
@@ -9,6 +10,25 @@ export const metadata: Metadata = {
     "Point any HTML form at Form-like's endpoint and every submission lands in your inbox and dashboard. Free for 250 submissions/month, no backend code.",
   alternates: { canonical: "/html-form-to-email" },
 };
+
+const FAQS = [
+  {
+    q: "How do I send an HTML form submission to email without a backend?",
+    a: "Point the form's action attribute at a hosted endpoint like Form-like's: create a form, enable Endpoint mode, and paste the action URL + access key into your existing HTML. Every submission is stored and, with notifications on, emailed to you — no server code.",
+  },
+  {
+    q: "Does plain HTML have a built-in way to email form results?",
+    a: "Only mailto: actions, which open the visitor's mail client instead of sending the form data reliably, and they store nothing. A form endpoint is the dependable route: the POST goes to a server that emails you and keeps a dashboard copy.",
+  },
+  {
+    q: "Where do the submissions go?",
+    a: "Into your Form-like dashboard — a table with per-response detail and CSV export — and, if you enable email notifications for the form, into your inbox for every submission.",
+  },
+  {
+    q: "How much does it cost?",
+    a: "Free: 250 submissions/month per account, no credit card. Pro ($9.99/month) adds unlimited submissions and file uploads.",
+  },
+];
 
 export default function HtmlFormToEmailPage() {
   return (
@@ -63,7 +83,18 @@ export default function HtmlFormToEmailPage() {
         Build a hosted form from JSON Schema with the{" "}
         <Link href="/tools/schema-converter" className="text-[var(--accent)] hover:underline">JSON Schema converter</Link>.
       </p>
+      <p>
+        Comparing hosted form backends? Read the{" "}
+        <Link href="/formspree-alternative" className="text-[var(--accent)] hover:underline">Formspree alternative</Link>{" "}
+        and{" "}
+        <Link href="/web3forms-alternative" className="text-[var(--accent)] hover:underline">Web3Forms alternative</Link>{" "}
+        comparisons, or see the{" "}
+        <Link href="/form-backend-for-static-sites" className="text-[var(--accent)] hover:underline">static-site form backend</Link>{" "}
+        guide.
+      </p>
 
+
+      <FaqSection items={FAQS} />
 
       <RelatedGuides current="/html-form-to-email" />
 

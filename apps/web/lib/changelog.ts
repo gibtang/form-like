@@ -27,6 +27,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-21",
+    title: "Deeper comparisons in our form-backend guides",
+    summary:
+      "The Formspree and Web3Forms alternative guides now include a side-by-side pricing, limits, spam and file-upload comparison, plus answers to the questions people ask when choosing a form backend. The guides cross-link so you can compare every option from one place.",
+    links: [
+      { href: "/formspree-alternative", label: "Formspree alternative" },
+      { href: "/web3forms-alternative", label: "Web3Forms alternative" },
+      { href: "/html-form-to-email", label: "HTML form to email" },
+    ],
+  },
+  {
     date: "2026-12-19",
     title: "New: an open-source embed SDK for developers",
     summary:
