@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.form-like/form-like",
+  "title": "Form-like",
+  "description": "Form builder MCP: create AI-proposed forms, publish public links, read form submissions.",
+  "version": "1.1.0",
+  "websiteUrl": "https://form-like.com",
+  "icons": [
+    {
+      "src": "https://form-like.com/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/gibtang/form-like",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://form-like.com/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {formlike_api_token}",
+          "isSecret": true,
+          "isRequired": true,
+          "description": "Owner-scoped API token from the form-like dashboard settings."
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "contactEmail": "admin@a2z-soft.co"
+    }
+  }
+}
