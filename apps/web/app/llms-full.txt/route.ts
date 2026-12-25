@@ -76,6 +76,7 @@ ${CANONICAL_ENDPOINT_SNIPPET}
 ## Tools
 
 - [Endpoint tester](${base}/tools/endpoint-tester): send a real test submission to any form endpoint (form-like, Formspree, Web3Forms) and read status, response body, and a plain-English diagnosis of form-backend error codes (401 invalid_key, 402 quota_reached, 403 origin_not_allowed, 409 closed, 429 rate_limited). The test POST is proxied server-side; private/internal targets are blocked.
+- [Pricing calculator](${base}/tools/pricing-calculator): form-backend cost comparison — enter expected submissions/month and billing mode, get each provider's required plan and real monthly/annual cost (Typeform, Jotform, Tally, Form-like) computed from a dated, source-linked price dataset.
 
 ## Embeds
 

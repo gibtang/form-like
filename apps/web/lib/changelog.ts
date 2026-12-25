@@ -28,6 +28,18 @@ export interface ChangelogEntry {
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     date: "2026-12-25",
+    title: "New tool: a form-backend pricing calculator",
+    summary:
+      "Enter your expected submissions per month and see what Typeform, Jotform, Tally and Form-like would really charge — including which plan each volume pushes you into and what annual billing saves. Every competitor price carries a dated verification stamp from the provider's own pricing page.",
+    links: [
+      { href: "/tools/pricing-calculator", label: "Open the pricing calculator" },
+      { href: "/pricing", label: "Form-like pricing" },
+      { href: "/web3forms-alternative", label: "Web3Forms alternative" },
+      { href: "/formspree-alternative", label: "Formspree alternative" },
+    ],
+  },
+  {
+    date: "2026-12-25",
     title: "Check your email authentication records",
     summary:
       "The deliverability checker looks up SPF, DMARC and common DKIM records for your domain, then explains what is missing and how to improve the delivery of form notification email.",

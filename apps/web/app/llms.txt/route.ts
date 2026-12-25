@@ -47,6 +47,7 @@ ${CANONICAL_ENDPOINT_SNIPPET}
 - [Email deliverability checker](${base}/tools/deliverability-checker): inspect SPF, DMARC and common DKIM DNS records for a domain and get plain-English fixes for form notification email delivery.
 - [Form templates](${base}/templates): a no-signup library of copy-paste HTML form templates (contact, RSVP, feedback, job application, bug report, and more), each with a live demo and its JSON Schema; per-template pages at ${base}/templates/<templateId>.
 - [WCAG form checker](${base}/tools/wcag-checker): paste form HTML and get static accessibility issues (missing labels, unlabeled buttons, missing fieldsets, autocomplete, focus order) with WCAG success-criterion references; runs client-side.
+- [Pricing calculator](${base}/tools/pricing-calculator): compare real monthly/annual costs of Typeform, Jotform, Tally and Form-like at any submission volume, with each plan's free cap and a dated price-verification stamp.
 - [Embed a form](${base}/embed): one-line iframe snippet for placing a published form on any website, with sizing and CSP notes.
 - [Embed SDK](${base}/sdk): docs for the open-source @form-like/html npm package — embedForm() mounts a published form with automatic postMessage resizing; dependency-free ES module, source at packages/html in the GitHub repo.
 - [Create a form](${base}/create): open builder; no account needed until you save.

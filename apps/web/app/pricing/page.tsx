@@ -65,6 +65,17 @@ export default function PricingPage() {
         <p>What happens at the cap? The form stops accepting responses — respondents see a clear message, and nothing is stored. Upgrade and it accepts again instantly.</p>
         <p>Can I cancel? Anytime from your dashboard. Pro stays active until the end of the paid period.</p>
       </section>
+
+      <section className="space-y-1 text-sm text-[var(--text-muted)]">
+        <h2 className="font-semibold text-[var(--text)]">Comparing providers</h2>
+        <p>
+          See what Typeform, Jotform and Tally would charge at your volume with the{" "}
+          <Link href="/tools/pricing-calculator" className="text-[var(--accent)] hover:underline">
+            form-backend pricing calculator
+          </Link>{" "}
+          — free caps, plan boundaries and annual billing included.
+        </p>
+      </section>
     </main>
   );
 }
