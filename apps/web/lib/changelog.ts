@@ -27,6 +27,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-25",
+    title: "Switch form providers with the migration converter",
+    summary:
+      "Paste an existing Formspree, FormSubmit or Web3Forms form to get Form-like HTML and see how each hidden field maps. Your code stays in your browser.",
+    links: [{ href: "/tools/migration-converter", label: "Open the migration converter" }],
+  },
+  {
     date: "2026-12-21",
     title: "Deeper comparisons in our form-backend guides",
     summary:

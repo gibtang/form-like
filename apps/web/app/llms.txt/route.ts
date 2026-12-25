@@ -46,6 +46,7 @@ ${CANONICAL_ENDPOINT_SNIPPET}
 - [Endpoint tester](${base}/tools/endpoint-tester): send a real test submission to any form endpoint and read status, response body, and a plain-English diagnosis.
 - [Form templates](${base}/templates): a no-signup library of copy-paste HTML form templates (contact, RSVP, feedback, job application, bug report, and more), each with a live demo and its JSON Schema; per-template pages at ${base}/templates/<templateId>.
 - [WCAG form checker](${base}/tools/wcag-checker): paste form HTML and get static accessibility issues (missing labels, unlabeled buttons, missing fieldsets, autocomplete, focus order) with WCAG success-criterion references; runs client-side.
+- [Form migration converter](${base}/tools/migration-converter): convert pasted Formspree, FormSubmit or Web3Forms HTML into Form-like endpoint markup entirely in the browser, with a per-field mapping table.
 - [Embed a form](${base}/embed): one-line iframe snippet for placing a published form on any website, with sizing and CSP notes.
 - [Embed SDK](${base}/sdk): docs for the open-source @form-like/html npm package — embedForm() mounts a published form with automatic postMessage resizing; dependency-free ES module, source at packages/html in the GitHub repo.
 - [Create a form](${base}/create): open builder; no account needed until you save.

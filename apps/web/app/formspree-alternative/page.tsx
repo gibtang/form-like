@@ -63,6 +63,10 @@ export default function FormspreeAlternativePage() {
         </p>
       </section>
 
+      <p className="text-sm">
+        Switching an existing form? <Link href="/tools/migration-converter" className="text-[var(--accent)] hover:underline">Convert your Formspree HTML to Form-like</Link>.
+      </p>
+
       <section className="space-y-2 text-sm">
         <h2 className="font-semibold">Side by side</h2>
         <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
