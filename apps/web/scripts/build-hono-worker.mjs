@@ -9,6 +9,36 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { defineEnv } from "unenv";
+import { cloudflare } from "@cloudflare/unenv-preset";
+
+// The mongodb driver's CommonJS graph needs the same Node-compat layer the
+// OpenNext worker used: unenv aliases what workerd lacks (fs, http,
+// child_process, …) to polyfill modules, and the runtime-provided builtins
+// stay external for workerd's nodejs_compat to resolve. The banner require
+// maps those externals so the driver's lazy require() calls (which esbuild
+// cannot rewrite to static imports) resolve at runtime instead of throwing
+// "Dynamic require of … is not supported" at worker startup.
+const { env: unenvEnv } = defineEnv({ presets: [cloudflare] });
+
+// node builtins workerd provides natively; the banner require resolves them.
+const NATIVE_NODE_MODULES = [
+  "assert", "async_hooks", "buffer", "crypto", "diagnostics_channel", "dns",
+  "events", "https", "module", "net", "os", "path", "perf_hooks", "process",
+  "punycode", "querystring", "readline", "stream", "string_decoder", "timers",
+  "timers/promises", "tls", "url", "util", "v8", "zlib"
+];
+const requireShim = [
+  ...NATIVE_NODE_MODULES.map((name) => `import * as __mod_${name.replace(/[^a-z0-9]/g, "_")} from "node:${name}";`),
+  `const __nodeModules = {`,
+  ...NATIVE_NODE_MODULES.map((name) => `  "node:${name}": __mod_${name.replace(/[^a-z0-9]/g, "_")},`),
+  `};`,
+  `const require = (id) => {`,
+  `  const mod = __nodeModules[id] ?? __nodeModules["node:" + id];`,
+  `  if (!mod) throw new Error('Dynamic require of "' + id + '" is not supported');`,
+  `  return mod.default ?? mod;`,
+  `};`
+].join("\n");
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const rootDir = path.resolve(webDir, "..");
@@ -38,8 +68,9 @@ const workerResult = await build({
   target: "es2022",
   jsx: "automatic",
   jsxImportSource: "react",
-  alias: workerAliases,
+  alias: { ...workerAliases, ...unenvEnv.alias },
   define: { "process.env.NODE_ENV": '"production"' },
+  banner: { js: requireShim },
   logLevel: "warning",
   legalComments: "none",
   external: ["@sentry/nextjs"],

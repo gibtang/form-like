@@ -38,7 +38,6 @@ import PricingPage, { metadata as pricingMetadata } from "../app/pricing/page";
 import PrivacyPage, { metadata as privacyMetadata } from "../app/privacy/page";
 import TermsPage, { metadata as termsMetadata } from "../app/terms/page";
 import ChangelogPage from "../app/changelog/page";
-import CreatePage from "../app/create/page";
 import ClaimPage from "../app/claim/page";
 import LoginPage from "../app/(auth)/login/page";
 import SignupPage from "../app/(auth)/signup/page";
@@ -256,7 +255,14 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/privacy", (c) => renderPage(c, page(PrivacyPage, privacyMetadata), {}));
   app.get("/terms", (c) => renderPage(c, page(TermsPage, termsMetadata), {}));
   app.get("/changelog", (c) => renderPage(c, page(ChangelogPage), {}));
-  app.get("/create", (c) => renderPage(c, page(CreatePage), {}));
+  // app/create/page.tsx builds its STARTER form (newId → crypto.randomBytes)
+  // at module scope; workerd forbids random values in global scope, so this
+  // route module is imported lazily inside the handler (evaluated on first
+  // request, exactly like the Next dev/prod route initialization it mirrors).
+  app.get("/create", async (c) => {
+    const { default: CreatePage } = await import("../app/create/page");
+    return renderPage(c, page(CreatePage), {});
+  });
   app.get("/claim", (c) => renderPage(c, page(ClaimPage), {}, searchParamsOf(c)));
   app.get("/login", (c) => renderPage(c, page(LoginPage), {}, searchParamsOf(c), {}, authIsland("login", c)));
   app.get("/signup", (c) => renderPage(c, page(SignupPage), {}, searchParamsOf(c), {}, authIsland("signup", c)));
@@ -400,6 +406,7 @@ async function handleRouteModule(c: AppContext, module: ModuleHandler): Promise<
     return new Response(null, { status: 405, headers: { allow: Object.keys(module).join(", ") } });
   }
   const ctx = createRequestContext(c.req.raw.headers, new URL(c.req.url));
+  attachDbClient(ctx);
   const params = Promise.resolve(c.req.param() as Record<string, string>);
   const response = await runWithRequestContext(ctx, () =>
     (handler as (req: NextRequest, routeCtx: { params: Promise<Record<string, string>> }) => Promise<Response>)(
