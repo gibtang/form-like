@@ -33,6 +33,15 @@ const FIELD_MAPPINGS: Record<string, { target: string | null; disposition: Field
   _cc: { target: null, disposition: "needs setting", note: "Configure additional recipients in notification settings." },
   _captcha: { target: null, disposition: "dropped", note: "Provider-specific CAPTCHA setting; configure spam protection for your Form-like form." },
   access_key: { target: null, disposition: "replaced", note: "Remove this provider key and replace it with the Form-like access key." },
+  _next: { target: "formlike_redirect", disposition: "mapped", note: "Form-like redirects after a successful submission." },
+  _autoresponse: { target: null, disposition: "needs setting", note: "Configure the autoresponder message in your Form-like notification settings." },
+  _template: { target: null, disposition: "dropped", note: "Provider-specific email template; pick one in your Form-like dashboard." },
+  redirect: { target: "formlike_redirect", disposition: "mapped", note: "Form-like redirects after a successful submission." },
+  replyto: { target: "_replyto", disposition: "mapped", note: "Reply-to field is supported." },
+  botcheck: { target: "_formlike_hp", disposition: "mapped", note: "Mapped to Form-like's hidden honeypot field." },
+  ccemail: { target: null, disposition: "needs setting", note: "Configure additional recipients in notification settings." },
+  recaptcha_response: { target: null, disposition: "dropped", note: "Provider-specific CAPTCHA setting; configure spam protection for your Form-like form." },
+  webhook: { target: null, disposition: "needs setting", note: "Configure integrations such as webhooks in your Form-like dashboard." },
   _formlike_hp: { target: "_formlike_hp", disposition: "mapped", note: "Form-like honeypot field is already correct." },
   formlike_redirect: { target: "formlike_redirect", disposition: "mapped", note: "Form-like redirect field is already correct." },
   formlike_key: { target: "formlike_key", disposition: "replaced", note: "Replace with your Form-like access key." },
@@ -75,10 +84,18 @@ function renderField(field: ParsedField, name: string): string {
 export function buildMigrationResult(action: string, fields: ParsedField[], formId = "YOUR_FORM_ID", accessKey = "YOUR_ACCESS_KEY"): MigrationResult {
   const backend = detectMigrationBackend(action);
   const mappings = fields.map((field) => mappingForField(field.name || "(unnamed field)"));
+  const seenTargets = new Set<string>();
   const emittedFields = fields.flatMap((field) => {
     if (field.type.toLowerCase() === "hidden" && ["access_key", "formlike_key"].includes(field.name.toLowerCase())) return [];
     const mapping = mappingForField(field.name);
     if (mapping.disposition === "dropped" || mapping.disposition === "needs setting" || mapping.disposition === "replaced") return [];
+    if (mapping.target === "_formlike_hp") {
+      if (seenTargets.has("_formlike_hp")) return [];
+      seenTargets.add("_formlike_hp");
+      return ['<input type="hidden" name="_formlike_hp">'];
+    }
+    if (seenTargets.has(mapping.target ?? field.name)) return [];
+    seenTargets.add(mapping.target ?? field.name);
     return [renderField(field, mapping.target ?? field.name)];
   });
   const html = `<form action="https://form-like.com/api/endpoint/${escapeAttribute(formId)}" method="POST">\n  <input type="hidden" name="formlike_key" value="${escapeAttribute(accessKey)}">${emittedFields.length ? `\n  ${emittedFields.join("\n  ")}` : ""}\n  <button type="submit">Send</button>\n</form>`;
