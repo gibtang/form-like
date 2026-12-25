@@ -102,8 +102,18 @@ function GtagScripts({ excluded }: { excluded: boolean }): ReactNode {
   );
 }
 
-/** Renders the full document (root layout chrome + page tree). */
-export async function renderDocument(meta: HeadMeta, pageTree: ReactNode): Promise<string> {
+export type Island = { entry: string; props: unknown };
+
+function escapeAttribute(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) =>
+    ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch === '"' ? "&quot;" : "&apos;");
+}
+
+/** Renders the full document (root layout chrome + page tree), attaching the
+ * island bootstrap when the route is interactive. The entry hydrates
+ * document.body with the mirrored client tree and the SAME props the server
+ * render used. */
+export async function renderDocument(meta: HeadMeta, pageTree: ReactNode, island?: Island): Promise<string> {
   const session = await sessionForAnalytics();
   const email = session?.email?.toLowerCase();
   const excluded = (process.env.ANALYTICS_EXCLUDED_EMAILS ?? "")
@@ -121,7 +131,10 @@ export async function renderDocument(meta: HeadMeta, pageTree: ReactNode): Promi
     meta.robots ? `<meta name="robots" content="${escapeHtml(meta.robots)}"/>` : "",
     meta.canonical ? `<link rel="canonical" href="${escapeHtml(meta.canonical)}"/>` : "",
   ].join("");
-  return `<!DOCTYPE html><html lang="en"><head>${head}<link rel="stylesheet" href="/globals.css"/></head><body>${body}${gtag}</body></html>`;
+  const islandScript = island
+    ? `<script type="module" src="/hono/${island.entry}.js" data-island-args="${escapeAttribute(JSON.stringify(island.props))}"></script>`
+    : "";
+  return `<!DOCTYPE html><html lang="en"><head>${head}<link rel="stylesheet" href="/globals.css"/></head><body>${body}${gtag}${islandScript}</body></html>`;
 }
 
 function escapeHtml(value: string): string {

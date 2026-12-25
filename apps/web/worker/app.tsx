@@ -4,7 +4,7 @@ import { Hono, type Context } from "hono";
 import { setWorkerDbScope } from "../lib/db";
 import { httpsOriginFor } from "../lib/https-redirect";
 import { attachDbClient, installWorkerDbScope } from "./db-runtime";
-import { renderDocument, resolveHead, type HeadMeta } from "./document";
+import { renderDocument, resolveHead, type HeadMeta, type Island } from "./document";
 import { createRequestContext, runWithRequestContext, type RequestContext } from "./request-context";
 import { NextRequest } from "./next-shims/server";
 import { readSession } from "./session";
@@ -19,6 +19,7 @@ import {
   type RouteSearchParams,
 } from "./route-types";
 import { scheduleFlush } from "./api";
+import { runServerAction } from "./action-bridge";
 
 import * as submitRoute from "../app/api/f/[formId]/submit/route";
 import * as endpointRoute from "../app/api/endpoint/[formId]/route";
@@ -119,6 +120,7 @@ async function renderPage(
   params: RouteParams,
   searchParams: RouteSearchParams = {},
   extraHeaders: Record<string, string> = {},
+  island?: Island | undefined,
 ): Promise<Response> {
   const ctx: RequestContext = createRequestContext(c.req.raw.headers, new URL(c.req.url));
   attachDbClient(ctx);
@@ -144,7 +146,7 @@ async function renderPage(
         if (isNextNotFoundError(error) || isNextRedirectError(error)) return controlFlowResponse(c, error);
         throw error;
       }
-      const body = await renderDocument(headFrom(metadata), tree);
+      const body = await renderDocument(headFrom(metadata), tree, island);
       const response = html(body, 200, extraHeaders);
       scheduleFlush(c, ctx);
       return response;
@@ -216,6 +218,27 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/llms.txt", (c) => handleRouteModule(c, llmsRoute));
   app.get("/llms-full.txt", (c) => handleRouteModule(c, llmsFullRoute));
 
+  // --- Actions bridge for hydrated islands ("use server" RPC) ---
+  app.post("/__actions", async (c) => {
+    const moduleKey = c.req.query("m") ?? "";
+    const exportName = c.req.query("f") ?? "";
+    const contentType = c.req.header("content-type") ?? "";
+    if (contentType.includes("application/json")) {
+      const body = await c.req.json().catch(() => ({ args: [] })) as { args?: unknown[] };
+      return runServerAction(moduleKey, exportName, null, body.args ?? []);
+    }
+    const form = await c.req.formData();
+    const prev = form.get("__prev");
+    form.delete("__prev");
+    let prevState: unknown = null;
+    try {
+      prevState = typeof prev === "string" && prev !== "" ? JSON.parse(prev) : null;
+    } catch {
+      prevState = null;
+    }
+    return runServerAction(moduleKey, exportName, form, [prevState, form]);
+  });
+
   // --- Metadata routes ---
   app.get("/robots.txt", (c) => {
     void c;
@@ -235,8 +258,8 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/changelog", (c) => renderPage(c, page(ChangelogPage), {}));
   app.get("/create", (c) => renderPage(c, page(CreatePage), {}));
   app.get("/claim", (c) => renderPage(c, page(ClaimPage), {}, searchParamsOf(c)));
-  app.get("/login", (c) => renderPage(c, page(LoginPage), {}, searchParamsOf(c)));
-  app.get("/signup", (c) => renderPage(c, page(SignupPage), {}, searchParamsOf(c)));
+  app.get("/login", (c) => renderPage(c, page(LoginPage), {}, searchParamsOf(c), {}, authIsland("login", c)));
+  app.get("/signup", (c) => renderPage(c, page(SignupPage), {}, searchParamsOf(c), {}, authIsland("signup", c)));
   app.get("/forgot-password", (c) => renderPage(c, page(ForgotPasswordPage), {}, searchParamsOf(c)));
   app.get("/reset-password", (c) => renderPage(c, page(ResetPasswordPage), {}, searchParamsOf(c)));
   app.get("/templates", (c) => renderPage(c, page(TemplatesPage), {}));
@@ -244,14 +267,20 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/sdk", (c) => renderPage(c, page(SdkPage), {}));
   app.get("/embed", (c) => renderPage(c, page(EmbedIndexPage), {}));
   app.get("/embed/:formId", (c) => renderPage(c, page(EmbedFormPage, embedFormMetadata), pathParams(c)));
-  app.get("/f/:formId", (c) => renderPage(c, page(PublicFormPage, publicFormMetadata), pathParams(c)));
+  app.get("/f/:formId", (c) => publicFormRoute(c));
   app.get("/html-form-to-email", (c) => renderPage(c, page(HtmlFormToEmailPage), {}));
   app.get("/form-backend-for-static-sites", (c) => renderPage(c, page(FormBackendPage), {}));
   app.get("/formspree-alternative", (c) => renderPage(c, page(FormspreeAlternativePage), {}));
   app.get("/web3forms-alternative", (c) => renderPage(c, page(Web3FormsAlternativePage), {}));
   app.get("/tools/schema-converter", (c) => renderPage(c, page(SchemaConverterPage), {}));
-  app.get("/tools/endpoint-tester", (c) => renderPage(c, page(EndpointTesterPage), {}));
-  app.get("/tools/wcag-checker", (c) => renderPage(c, page(WcagCheckerPage), {}));
+  app.get("/tools/endpoint-tester", (c) => renderPage(c, page(EndpointTesterPage), {}, {}, {}, {
+    entry: "tools",
+    props: { page: "endpoint-tester", authed: false, origin: "" },
+  }));
+  app.get("/tools/wcag-checker", (c) => renderPage(c, page(WcagCheckerPage), {}, {}, {}, {
+    entry: "tools",
+    props: { page: "wcag-checker", authed: false, origin: "" },
+  }));
 
   app.get("/dashboard", (c) => renderPage(c, page(DashboardPage), {}));
   app.get("/dashboard/settings", (c) => renderPage(c, page(DashboardSettingsPage), {}));
@@ -263,6 +292,41 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.all("*", (c) => html(notFoundBody(), 404, { "cache-control": "no-store" }));
 
   return app;
+}
+
+/** Computes the /f/[formId] island props (same queries the page module
+ * makes) and renders the page with the fill-flow island attached. */
+async function publicFormRoute(c: AppContext): Promise<Response> {
+  const formId = pathParams(c).formId as string;
+  let island: Island | undefined;
+  try {
+    const { Form, FormVersion } = await import("../lib/models");
+    const { formDefinitionSchema } = await import("../lib/form-schema");
+    const ctx = createRequestContext(c.req.raw.headers, new URL(c.req.url));
+    await runWithRequestContext(ctx, async () => {
+      const form = await Form.findOne({ formId, status: { $in: ["published", "closed"] } });
+      if (form && form.status === "published" && form.latestVersionId) {
+        const version = await FormVersion.findOne({ formId: form.formId, versionId: form.latestVersionId });
+        const parsed = version ? formDefinitionSchema.safeParse(version.definition) : null;
+        if (parsed?.success) {
+          island = {
+            entry: "public-form",
+            props: { formId: form.formId, versionId: version?.versionId ?? "", definition: parsed.data },
+          };
+        }
+      }
+    });
+    scheduleFlush(c, ctx);
+  } catch {
+    // island props unavailable → page renders SSR-only (as before hydration)
+  }
+  const routeParams: RouteParams = { formId };
+  return renderPage(c, page(PublicFormPage, publicFormMetadata), routeParams, {}, {}, island as Island | undefined);
+}
+
+function authIsland(pageName: "login" | "signup", c: AppContext): Island {
+  const next = new URL(c.req.url).searchParams.get("next") ?? null;
+  return { entry: "auth", props: { page: pageName, next: next && /^\/(?!\/)/.test(next) ? next : null } };
 }
 
 function searchParamsOf(c: AppContext): RouteSearchParams {
