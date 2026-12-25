@@ -6,6 +6,22 @@
  * abuse basics; the validator, not this limiter, is the real safety wall.
  */
 export const TOOL_TEST_DAILY_CAP = 20;
+export const DELIVERABILITY_CHECK_DAILY_CAP = 20;
+
+const recentDeliverabilityByClient = new Map<string, number[]>();
+
+/** True when this IP already used its daily DNS-check budget. */
+export function deliverabilityLimited(ip: string, now: number = Date.now()): boolean {
+  const dayStart = Math.floor(now / 86_400_000) * 86_400_000;
+  const recent = (recentDeliverabilityByClient.get(ip) ?? []).filter((time) => time >= dayStart);
+  if (recent.length >= DELIVERABILITY_CHECK_DAILY_CAP) {
+    recentDeliverabilityByClient.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  recentDeliverabilityByClient.set(ip, recent);
+  return false;
+}
 
 const recentByClient = new Map<string, number[]>();
 
