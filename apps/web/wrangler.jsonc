@@ -1,28 +1,28 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // Production worker: the Hono app (no OpenNext runtime). Build first:
+  // node scripts/build-hono-worker.mjs  (run by `pnpm deploy`).
+  // Same worker name "form-like" so the CF route on form-like.com keeps
+  // serving; secrets unchanged (AUTH_SECRET, MONGODB_URI,
+  // MONGODB_DATABASE_NAME, GOOGLE_CLIENT_ID/SECRET, STRIPE_*,
+  // SES_*, TELEGRAM_*).
   "name": "form-like",
-  "main": ".open-next/worker.js",
+  "main": ".hono-dist/worker.mjs",
   "compatibility_date": "2025-05-05",
-  "vars": {
-    "BASE_URL": "https://form-like.com",
-    "GA_MEASUREMENT_ID": "G-8LRWH2J04P",
-    "ALERTS_ENDPOINT": "https://simple-alerts.feedcode.dev/api/ingest"
-  },
   "compatibility_flags": [
     "nodejs_compat",
     "global_fetch_strictly_public"
   ],
   "assets": {
-    "directory": ".open-next/assets",
+    "directory": ".hono-dist/assets",
     "binding": "ASSETS"
   },
-  "images": {
-    "binding": "IMAGES"
+  "vars": {
+    "BASE_URL": "https://form-like.com",
+    "GA_MEASUREMENT_ID": "G-8LRWH2J04P",
+    "ALERTS_ENDPOINT": "https://simple-alerts.feedcode.dev/api/ingest"
   },
-  "services": [
-    {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "form-like"
-    }
-  ]
+  "observability": {
+    "enabled": true
+  }
 }
