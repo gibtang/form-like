@@ -1,13 +1,15 @@
 import { defineConfig } from "vitest/config";
 import path from "node:path";
+import { actionsBridgePlugin } from "./islands/actions-bridge-plugin";
 
 export default defineConfig({
+  plugins: [actionsBridgePlugin(__dirname)],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "."),
       // Test-side parity runs need the same shims the worker bundle uses.
       "next/server": path.resolve(__dirname, "worker/next-shims/server.ts"),
-      "next/headers": path.resolve(__dirname, "worker/next-shims/headers.ts"),
+      "next/headers": path.resolve(__dirname, "worker/next-shims/headers-client.ts"),
       "next/navigation": path.resolve(__dirname, "worker/next-shims/navigation.ts"),
       "next/dynamic": path.resolve(__dirname, "worker/next-shims/dynamic.tsx"),
       "next/cache": path.resolve(__dirname, "worker/next-shims/server.ts"),

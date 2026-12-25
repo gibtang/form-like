@@ -272,7 +272,10 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/form-backend-for-static-sites", (c) => renderPage(c, page(FormBackendPage), {}));
   app.get("/formspree-alternative", (c) => renderPage(c, page(FormspreeAlternativePage), {}));
   app.get("/web3forms-alternative", (c) => renderPage(c, page(Web3FormsAlternativePage), {}));
-  app.get("/tools/schema-converter", (c) => renderPage(c, page(SchemaConverterPage), {}));
+  app.get("/tools/schema-converter", async (c) => renderPage(c, page(SchemaConverterPage), {}, {}, {}, {
+    entry: "schema-converter",
+    props: { authed: !!(await sessionOf(c)), origin: process.env.BASE_URL ?? new URL(c.req.url).origin },
+  }));
   app.get("/tools/endpoint-tester", (c) => renderPage(c, page(EndpointTesterPage), {}, {}, {}, {
     entry: "tools",
     props: { page: "endpoint-tester", authed: false, origin: "" },
@@ -284,7 +287,7 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
 
   app.get("/dashboard", (c) => renderPage(c, page(DashboardPage), {}));
   app.get("/dashboard/settings", (c) => renderPage(c, page(DashboardSettingsPage), {}));
-  app.get("/dashboard/forms/:formId", (c) => renderPage(c, page(FormEditorPage), pathParams(c)));
+  app.get("/dashboard/forms/:formId", (c) => dashboardFormRoute(c));
   app.get("/dashboard/forms/:formId/submissions", (c) => renderPage(c, page(SubmissionsPage), pathParams(c)));
   app.get("/dashboard/forms/:formId/submissions/:submissionId", (c) => renderPage(c, page(SubmissionDetailPage), pathParams(c)));
 
@@ -322,6 +325,61 @@ async function publicFormRoute(c: AppContext): Promise<Response> {
   }
   const routeParams: RouteParams = { formId };
   return renderPage(c, page(PublicFormPage, publicFormMetadata), routeParams, {}, {}, island as Island | undefined);
+}
+
+/** Serializes the FormEditorPage props for the editor island (same queries
+ * and fallbacks as the page module). */
+async function dashboardFormRoute(c: AppContext): Promise<Response> {
+  const formId = pathParams(c).formId as string;
+  const base = process.env.BASE_URL ?? new URL(c.req.url).origin;
+  let island: Island | undefined;
+  try {
+    const { requireUser } = await import("../lib/auth-user");
+    const { connectDb } = await import("../lib/db");
+    const { Form, FormVersion } = await import("../lib/models");
+    const { isPro } = await import("../lib/billing");
+    const { formDefinitionSchema } = await import("../lib/form-schema");
+    const ctx = createRequestContext(c.req.raw.headers, new URL(c.req.url));
+    await runWithRequestContext(ctx, async () => {
+      const user = await requireUser();
+      if (!user) return;
+      await connectDb();
+      const form = await Form.findOne({ formId, ownerId: String(user._id) });
+      if (!form) return;
+      const parsed = formDefinitionSchema.safeParse(form.draft);
+      const latest = form.latestVersionId
+        ? await FormVersion.findOne({ formId: form.formId, versionId: form.latestVersionId })
+        : null;
+      island = {
+        entry: "dashboard-form",
+        props: {
+          mode: "owner",
+          formId,
+          initialDefinition: parsed.success ? parsed.data : { title: "Untitled form", description: null, fields: [] },
+          notifyEmail: form.notifyEmail ?? null,
+          notifyEnabled: form.emailNotifications === true,
+          notifyDisabledReason: form.notificationsDisabledReason ?? null,
+          endpoint: {
+            enabled: form.endpointEnabled === true,
+            hasKey: Boolean(form.endpointKeyHash),
+            whitelist: form.endpointWhitelist ?? [],
+          },
+          embed: { pro: isPro(user) },
+          origin: base,
+          lifecycle: {
+            status: form.status,
+            latestVersionNumber: latest?.versionNumber ?? null,
+            publicUrl: form.latestVersionId ? `${base}/f/${form.formId}` : null,
+            title: form.title,
+          },
+        },
+      };
+    });
+    scheduleFlush(c, ctx);
+  } catch {
+    // island props unavailable → SSR-only editor markup (interactivity off)
+  }
+  return renderPage(c, page(FormEditorPage), { formId } as RouteParams, {}, {}, island as Island | undefined);
 }
 
 function authIsland(pageName: "login" | "signup", c: AppContext): Island {
