@@ -32,6 +32,15 @@ function asHandler(value: unknown): Handler | null {
  * the flush is awaited inline. */
 export function scheduleFlush(c: Context<{ Bindings: WorkerEnv }>, ctx: RequestContext): void {
   const task = (async () => {
+    // Start after()/defer callbacks here — inside waitUntil, after the
+    // response is out — instead of as registration-time microtasks.
+    for (const fn of ctx.deferFns) {
+      try {
+        await Promise.resolve().then(fn);
+      } catch (err) {
+        console.error("[hono] after() callback failed:", err instanceof Error ? err.message : err);
+      }
+    }
     for (const deferred of ctx.deferred) await deferred;
   })();
   try {

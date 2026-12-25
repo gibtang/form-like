@@ -11,6 +11,9 @@ export type RequestContext = {
   url: URL;
   /** Deferred callbacks from next/server `after()`; flushed post-response. */
   deferred: Array<Promise<unknown>>;
+  /** Callbacks registered via defer(); STARTED inside scheduleFlush's
+   *  waitUntil (post-response), not at registration time. */
+  deferFns: Array<() => unknown>;
   defer(fn: () => unknown): void;
   /** Lazily created per-request Mongo client (set by the db middleware). */
   getDbClient?: () => Promise<unknown>;
@@ -41,10 +44,13 @@ export function createRequestContext(headers: Headers, url: URL): RequestContext
     headers,
     url,
     deferred: [],
+    deferFns: [],
+    // Store the callback; scheduleFlush starts it inside waitUntil once the
+    // response is out. Starting it here (as a microtask) would run
+    // `after()` work MID-request — e.g. closing the per-request Mongo
+    // client at the handler's first await boundary.
     defer(fn) {
-      ctx.deferred.push(Promise.resolve().then(fn as () => unknown).catch((err) => {
-        console.error("[hono] after() callback failed:", err instanceof Error ? err.message : err);
-      }));
+      ctx.deferFns.push(fn as () => unknown);
     },
   };
   return ctx;
