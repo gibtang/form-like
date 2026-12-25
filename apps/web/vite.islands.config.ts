@@ -11,7 +11,7 @@ import { actionsBridgePlugin } from "./islands/actions-bridge-plugin";
 const webDir = __dirname;
 
 export default defineConfig({
-  plugins: [actionsBridgePlugin(__dirname)],
+  plugins: [actionsBridgePlugin(__dirname, { clientStubs: true })],
   resolve: {
     alias: {
       "@": webDir,

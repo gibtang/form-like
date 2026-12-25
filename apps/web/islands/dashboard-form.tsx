@@ -6,8 +6,13 @@ import { DraftEditor } from "@/app/dashboard/forms/[formId]/editor";
  * props FormEditorPage passes; the editor's server actions flow through the
  * /__actions bridge with unchanged semantics.
  */
-export function DashboardFormIsland(props: Record<string, unknown>) {
-  return <DraftEditor {...(props as never)} />;
+type EditorProps = Parameters<typeof DraftEditor>[0];
+
+export function DashboardFormIsland(props: EditorProps) {
+  return <DraftEditor {...props} />;
 }
 
-hydrateIsland("dashboard-form", (raw) => <DashboardFormIsland {...(raw as Record<string, unknown>)} />);
+hydrateIsland("dashboard-form", (raw) => {
+  const args = raw as EditorProps;
+  return <DashboardFormIsland {...args} />;
+});

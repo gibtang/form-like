@@ -16,7 +16,7 @@ const definition = {
   title: "Feedback",
   description: null,
   fields: [
-    { fieldId: "fld_name", type: "short_text", label: "Name", description: null, required: true, options: null, ratingMax: null, conditionalRule: null, placeholder: null },
+    { fieldId: "fld_name", type: "short_text" as const, label: "Name", description: null, required: true, options: null, ratingMax: null, conditionalRule: null, placeholder: null },
     { fieldId: "fld_color", type: "single_choice", label: "Color", description: null, required: false, options: [{ optionId: "opt_red", label: "Red" }], ratingMax: null, conditionalRule: null, placeholder: null },
   ],
 };
@@ -113,7 +113,7 @@ const EDITOR_PROPS = {
     title: "Feedback",
     description: null,
     fields: [
-      { fieldId: "fld_name", type: "short_text", label: "Name", description: null, required: true, options: null, ratingMax: null, conditionalRule: null, placeholder: null },
+      { fieldId: "fld_name", type: "short_text" as const, label: "Name", description: null, required: true, options: null, ratingMax: null, conditionalRule: null, placeholder: null },
     ],
   },
   notifyEmail: null,
@@ -141,7 +141,7 @@ describe("dashboard editor island", () => {
 
     root = createRoot(document.getElementById("root")!);
     await act(async () => {
-      root.render(<DashboardFormIsland {...EDITOR_PROPS} />);
+      root.render(<DashboardFormIsland {...{ ...EDITOR_PROPS, mode: "owner" as const }} />);
     });
     expect(document.body.textContent).toContain("Save draft");
 

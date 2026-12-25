@@ -17,15 +17,17 @@ export const ACTION_SHIMS: Record<string, string> = {
   "app/dashboard/forms/[formId]/submissions/[submissionId]/actions": "submission-actions",
 };
 
-export function actionsBridgePlugin(webDir: string) {
+export function actionsBridgePlugin(webDir: string, opts: { clientStubs?: boolean } = {}) {
   return {
     name: "formlike-actions-bridge",
     enforce: "pre" as const,
     resolveId(id: string, importer: string | undefined) {
-      const stripped = id.replace(/\.(ts|tsx)$/, "");
-      for (const lib of ["lib/crypto"]) {
-        if (stripped.endsWith(lib)) {
-          return path.resolve(webDir, "islands", "shims", "crypto.ts");
+      if (opts.clientStubs) {
+        const stripped = id.replace(/\.(ts|tsx)$/, "");
+        for (const lib of ["lib/crypto"]) {
+          if (stripped.endsWith(lib)) {
+            return path.resolve(webDir, "islands", "shims", "crypto.ts");
+          }
         }
       }
       if (!importer) return null;
