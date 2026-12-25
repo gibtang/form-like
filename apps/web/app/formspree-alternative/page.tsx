@@ -98,7 +98,10 @@ export default function FormspreeAlternativePage() {
           Also weighing up{" "}
           <Link href="/web3forms-alternative" className="text-[var(--accent)] hover:underline">Web3Forms</Link>? That
           comparison covers the access-key style endpoint. If you just need a plain form that emails you, start with{" "}
-          <Link href="/html-form-to-email" className="text-[var(--accent)] hover:underline">HTML form to email</Link>.
+          <Link href="/html-form-to-email" className="text-[var(--accent)] hover:underline">HTML form to email</Link>,
+          or run your volume through the{" "}
+          <Link href="/tools/pricing-calculator" className="text-[var(--accent)] hover:underline">pricing calculator</Link>{" "}
+          to see real monthly costs on every provider.
         </p>
       </section>
 

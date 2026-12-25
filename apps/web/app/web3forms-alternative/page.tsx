@@ -99,7 +99,9 @@ export default function Web3FormsAlternativePage() {
           <Link href="/formspree-alternative" className="text-[var(--accent)] hover:underline">Formspree</Link>? Its
           comparison covers pricing tiers, uploads and spam tooling side by side, and{" "}
           <Link href="/html-form-to-email" className="text-[var(--accent)] hover:underline">HTML form to email</Link>{" "}
-          walks through the plain-HTML setup end to end.
+          walks through the plain-HTML setup end to end. The{" "}
+          <Link href="/tools/pricing-calculator" className="text-[var(--accent)] hover:underline">pricing calculator</Link>{" "}
+          compares what each backend costs at your submission volume.
         </p>
       </section>
 
