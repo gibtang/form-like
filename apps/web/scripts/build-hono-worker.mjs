@@ -5,11 +5,13 @@
 //      .hono-dist/assets.
 // Output is consumed by web/wrangler.hono.jsonc (`wrangler deploy -c ...`).
 import { existsSync, mkdirSync, rmSync, cpSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const rootDir = path.resolve(webDir, "..");
 const distDir = path.join(webDir, ".hono-dist");
 const assetsDir = path.join(distDir, "assets");
 
@@ -60,7 +62,18 @@ if (existsSync(publicDir)) {
 }
 cpSync(path.join(webDir, "app", "globals.css"), path.join(assetsDir, "globals.css"));
 
-for (const file of ["worker.mjs", path.join("assets", "globals.css")]) {
+// Islands bundle (client hydration entries, code-split chunks).
+const viteBin = path.join(webDir, "node_modules", ".bin", "vite");
+const viteResult = spawnSync(viteBin, ["build", "--config", path.join(webDir, "vite.islands.config.ts")], {
+  cwd: webDir,
+  stdio: "inherit"
+});
+if (viteResult.status !== 0) {
+  console.error("island bundle failed");
+  process.exit(viteResult.status ?? 1);
+}
+
+for (const file of ["worker.mjs", path.join("assets", "globals.css"), path.join("assets", "hono", "public-form.js")]) {
   const full = path.join(distDir, file);
   if (!existsSync(full)) {
     console.error(`missing build output: ${file}`);
