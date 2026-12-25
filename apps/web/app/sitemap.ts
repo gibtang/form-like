@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/tools/schema-converter`, lastModified: lastmod("2026-12-11"), changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/tools/endpoint-tester`, lastModified: lastmod("2026-12-14"), changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/tools/wcag-checker`, lastModified: lastmod("2026-12-18"), changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/tools/migration-converter`, lastModified: lastmod("2026-12-25"), changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/tools/pricing-calculator`, lastModified: lastmod("2026-12-25"), changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/tools/deliverability-checker`, lastModified: lastmod("2026-12-25"), changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/embed`, lastModified: lastmod("2026-12-14"), changeFrequency: "monthly", priority: 0.7 },

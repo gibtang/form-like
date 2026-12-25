@@ -28,6 +28,13 @@ export interface ChangelogEntry {
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
     date: "2026-12-25",
+    title: "Switch form providers with the migration converter",
+    summary:
+      "Paste an existing Formspree, FormSubmit or Web3Forms form to get Form-like HTML and see how each hidden field maps. Your code stays in your browser.",
+    links: [{ href: "/tools/migration-converter", label: "Open the migration converter" }],
+  },
+  {
+    date: "2026-12-25",
     title: "New tool: a form-backend pricing calculator",
     summary:
       "Enter your expected submissions per month and see what Typeform, Jotform, Tally and Form-like would really charge — including which plan each volume pushes you into and what annual billing saves. Every competitor price carries a dated verification stamp from the provider's own pricing page.",
