@@ -27,6 +27,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    date: "2026-12-25",
+    title: "Check your email authentication records",
+    summary:
+      "The deliverability checker looks up SPF, DMARC and common DKIM records for your domain, then explains what is missing and how to improve the delivery of form notification email.",
+    links: [{ href: "/tools/deliverability-checker", label: "Open the deliverability checker" }],
+  },
+  {
     date: "2026-12-21",
     title: "Deeper comparisons in our form-backend guides",
     summary:
