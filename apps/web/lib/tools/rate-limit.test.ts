@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { TOOL_TEST_DAILY_CAP, clientIpFromHeaders, testSubmitLimited } from "./rate-limit";
+import { DELIVERABILITY_CHECK_DAILY_CAP, deliverabilityLimited, TOOL_TEST_DAILY_CAP, clientIpFromHeaders, testSubmitLimited } from "./rate-limit";
 
 describe("testSubmitLimited — per-IP daily cap", () => {
   it("allows the first requests then blocks at the cap", () => {
@@ -25,6 +25,17 @@ describe("testSubmitLimited — per-IP daily cap", () => {
     assert.equal(testSubmitLimited("5.6.7.8", day1 + 86_399_000), true);
     // Next UTC day: budget restored.
     assert.equal(testSubmitLimited("5.6.7.8", day1 + 86_400_000), false);
+  });
+});
+
+describe("deliverabilityLimited — per-IP daily cap", () => {
+  it("blocks after the daily check budget and resets the next UTC day", () => {
+    const now = Date.parse("2026-12-14T10:00:00Z");
+    for (let i = 0; i < DELIVERABILITY_CHECK_DAILY_CAP; i += 1) {
+      assert.equal(deliverabilityLimited("deliverability-test-ip", now + i), false);
+    }
+    assert.equal(deliverabilityLimited("deliverability-test-ip", now + DELIVERABILITY_CHECK_DAILY_CAP), true);
+    assert.equal(deliverabilityLimited("deliverability-test-ip", now + 86_400_000), false);
   });
 });
 
