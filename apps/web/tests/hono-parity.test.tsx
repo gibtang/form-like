@@ -16,6 +16,9 @@ import Web3FormsAlternativePage from "@/app/web3forms-alternative/page";
 import SchemaConverterPage from "@/app/tools/schema-converter/page";
 import EndpointTesterPage from "@/app/tools/endpoint-tester/page";
 import WcagCheckerPage from "@/app/tools/wcag-checker/page";
+import PricingCalculatorPage from "@/app/tools/pricing-calculator/page";
+import DeliverabilityCheckerPage from "@/app/tools/deliverability-checker/page";
+import MigrationConverterPage from "@/app/tools/migration-converter/page";
 import { FORM_TEMPLATES } from "@/lib/templates";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
@@ -121,6 +124,19 @@ describe("static page parity", () => {
     await expectPage("/form-backend-for-static-sites", <FormBackendPage />);
     await expectPage("/formspree-alternative", <FormspreeAlternativePage />);
     await expectPage("/web3forms-alternative", <Web3FormsAlternativePage />);
+  });
+
+  it("serves and hydrates the Dec-23+ tool pages (#87/#88/#89)", async () => {
+    const cases = [
+      ["/tools/pricing-calculator", <PricingCalculatorPage />, "pricing-calculator"],
+      ["/tools/deliverability-checker", <DeliverabilityCheckerPage />, "deliverability-checker"],
+      ["/tools/migration-converter", <MigrationConverterPage />, "migration-converter"],
+    ] as const;
+    for (const [path, tree, pageName] of cases) {
+      const body = await expectPage(path, tree);
+      expect(body).toContain(`/hono/tools.js`);
+      expect(body).toContain(`"page":"${pageName}"`);
+    }
   });
 
   it("serves the tool pages", async () => {

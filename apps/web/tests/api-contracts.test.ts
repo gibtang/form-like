@@ -311,6 +311,17 @@ describe("POST /api/tools/test-submit", () => {
   });
 });
 
+describe("POST /api/tools/deliverability-check", () => {
+  it("400s an invalid domain with the exact message", async () => {
+    const res = await app.request("/api/tools/deliverability-check", {
+      method: "POST",
+      body: JSON.stringify({ domain: "not_a_domain" }),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ ok: false, message: "Enter a valid public domain name." });
+  });
+});
+
 describe("GET /api/auth/* (NextAuth catch-all)", () => {
   it("exposes the Auth.js provider list", async () => {
     process.env.AUTH_SECRET = "test-secret-test-secret-test-secret";
