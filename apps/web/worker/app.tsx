@@ -26,6 +26,7 @@ import * as endpointRoute from "../app/api/endpoint/[formId]/route";
 import * as verifyRoute from "../app/api/verify/route";
 import * as exportRoute from "../app/api/dashboard/forms/[formId]/submissions/export/route";
 import * as testSubmitRoute from "../app/api/tools/test-submit/route";
+import * as deliverabilityRoute from "../app/api/tools/deliverability-check/route";
 import * as mcpRoute from "../app/api/mcp/route";
 import * as authRoute from "../app/api/auth/[...nextauth]/route";
 import * as llmsRoute from "../app/llms.txt/route";
@@ -56,6 +57,9 @@ import Web3FormsAlternativePage from "../app/web3forms-alternative/page";
 import SchemaConverterPage from "../app/tools/schema-converter/page";
 import EndpointTesterPage from "../app/tools/endpoint-tester/page";
 import WcagCheckerPage from "../app/tools/wcag-checker/page";
+import PricingCalculatorPage from "../app/tools/pricing-calculator/page";
+import DeliverabilityCheckerPage from "../app/tools/deliverability-checker/page";
+import MigrationConverterPage from "../app/tools/migration-converter/page";
 import DashboardPage from "../app/dashboard/page";
 import DashboardSettingsPage from "../app/dashboard/settings/page";
 import FormEditorPage from "../app/dashboard/forms/[formId]/page";
@@ -213,6 +217,7 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/api/verify", (c) => handleRouteModule(c, verifyRoute));
   app.get("/api/dashboard/forms/:formId/submissions/export", (c) => handleRouteModule(c, exportRoute));
   app.post("/api/tools/test-submit", (c) => handleRouteModule(c, testSubmitRoute));
+  app.post("/api/tools/deliverability-check", (c) => handleRouteModule(c, deliverabilityRoute));
   app.on(["GET", "POST", "DELETE"], "/api/mcp", (c) => handleRouteModule(c, mcpRoute));
   app.get("/llms.txt", (c) => handleRouteModule(c, llmsRoute));
   app.get("/llms-full.txt", (c) => handleRouteModule(c, llmsFullRoute));
@@ -289,6 +294,18 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/tools/wcag-checker", (c) => renderPage(c, page(WcagCheckerPage), {}, {}, {}, {
     entry: "tools",
     props: { page: "wcag-checker", authed: false, origin: "" },
+  }));
+  app.get("/tools/pricing-calculator", (c) => renderPage(c, page(PricingCalculatorPage), {}, {}, {}, {
+    entry: "tools",
+    props: { page: "pricing-calculator", authed: false, origin: "" },
+  }));
+  app.get("/tools/deliverability-checker", (c) => renderPage(c, page(DeliverabilityCheckerPage), {}, {}, {}, {
+    entry: "tools",
+    props: { page: "deliverability-checker", authed: false, origin: "" },
+  }));
+  app.get("/tools/migration-converter", (c) => renderPage(c, page(MigrationConverterPage), {}, {}, {}, {
+    entry: "tools",
+    props: { page: "migration-converter", authed: false, origin: "" },
   }));
 
   app.get("/dashboard", (c) => renderPage(c, page(DashboardPage), {}));
