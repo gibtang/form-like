@@ -135,7 +135,7 @@ describe("static page parity", () => {
     for (const [path, tree, pageName] of cases) {
       const body = await expectPage(path, tree);
       expect(body).toContain(`/hono/tools.js`);
-      expect(body).toContain(`"page":"${pageName}"`);
+      expect(body).toContain(`&quot;page&quot;:&quot;${pageName}&quot;`);
     }
   });
 
