@@ -40,6 +40,7 @@ ${CANONICAL_ENDPOINT_SNIPPET}
 
 ## Public pages
 
+- [AdSense seller authorization](${base}/ads.txt): authorized Google AdSense publisher record.
 - [Home](${base}/): product overview; start building at ${base}/create without an account.
 - [Changelog](${base}/changelog): what's new on Form-like, newest first — features, tools, and fixes in plain language.
 - [JSON Schema converter](${base}/tools/schema-converter): convert supported JSON Schema to a hosted form and export the form definition as JSON Schema.

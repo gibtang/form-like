@@ -253,6 +253,9 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/sitemap.xml", async () => new Response(serializeSitemap(await sitemapEntries()), {
     headers: { "content-type": "application/xml; charset=utf-8" },
   }));
+  app.get("/ads.txt", () => new Response("google.com, pub-9773957850101611, DIRECT, f08c47fec0942fa0\n", {
+    headers: { "content-type": "text/plain; charset=utf-8" },
+  }));
 
   // --- Pages: same route precedence as the Next app router ---
   app.get("/", (c) => renderPage(c, page(HomePage, homeMetadata), {}));

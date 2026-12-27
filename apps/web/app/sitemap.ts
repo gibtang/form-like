@@ -36,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
     { url: `${base}/changelog`, lastModified: lastmod("2026-12-17"), changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}/ads.txt`, lastModified: lastmod("2026-12-28"), changeFrequency: "yearly", priority: 0.3 },
 
     { url: `${base}/terms`, lastModified: lastmod("2026-11-15"), changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/privacy`, lastModified: lastmod("2026-11-06"), changeFrequency: "yearly", priority: 0.3 },

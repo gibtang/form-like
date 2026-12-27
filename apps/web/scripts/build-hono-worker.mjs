@@ -104,7 +104,7 @@ if (viteResult.status !== 0) {
   process.exit(viteResult.status ?? 1);
 }
 
-for (const file of ["worker.mjs", path.join("assets", "globals.css"), path.join("assets", "hono", "public-form.js")]) {
+for (const file of ["worker.mjs", path.join("assets", "globals.css"), path.join("assets", "ads.txt"), path.join("assets", "hono", "public-form.js")]) {
   const full = path.join(distDir, file);
   if (!existsSync(full)) {
     console.error(`missing build output: ${file}`);
