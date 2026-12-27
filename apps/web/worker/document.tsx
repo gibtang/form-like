@@ -126,6 +126,7 @@ export async function renderDocument(meta: HeadMeta, pageTree: ReactNode, island
   const head = [
     '<meta charSet="utf-8"/>',
     '<meta name="viewport" content="width=device-width, initial-scale=1"/>',
+    '<meta name="google-adsense-account" content="ca-pub-9773957850101611"/>',
     `<title>${escapeHtml(meta.title)}</title>`,
     meta.description ? `<meta name="description" content="${escapeHtml(meta.description)}"/>` : "",
     meta.robots ? `<meta name="robots" content="${escapeHtml(meta.robots)}"/>` : "",

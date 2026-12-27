@@ -82,6 +82,7 @@ async function expectPage(path: string, page: React.ReactNode, meta?: MetadataSh
   const body = await res.text();
   const markup = renderToStaticMarkup(page);
   expect(body).toContain(markup);
+  expect(body).toContain('<meta name="google-adsense-account" content="ca-pub-9773957850101611"/>');
   if (meta) expectHead(body, meta);
   expect(body).toContain('<link rel="stylesheet" href="/globals.css"/>');
   return body;
@@ -191,6 +192,13 @@ describe("middleware parity", () => {
 });
 
 describe("metadata routes", () => {
+  it("serves the exact AdSense seller authorization record", async () => {
+    const res = await app.request(`${BASE}/ads.txt`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/plain");
+    expect(await res.text()).toBe("google.com, pub-9773957850101611, DIRECT, f08c47fec0942fa0\n");
+  });
+
   it("serves robots.txt from the same MetadataRoute data", async () => {
     const res = await app.request(`${BASE}/robots.txt`);
     expect(res.status).toBe(200);
@@ -204,13 +212,17 @@ describe("metadata routes", () => {
     const res = await app.request(`${BASE}/sitemap.xml`);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("application/xml");
-    expect(await res.text()).toBe(serializeSitemap(await sitemap()));
+    const body = await res.text();
+    expect(body).toBe(serializeSitemap(await sitemap()));
+    expect(body).toContain("<loc>https://form-like.com/ads.txt</loc>");
   });
 
   it("serves llms.txt", async () => {
     const res = await app.request(`${BASE}/llms.txt`);
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain("# Form-like");
+    const body = await res.text();
+    expect(body).toContain("# Form-like");
+    expect(body).toContain("[AdSense seller authorization](https://form-like.com/ads.txt)");
   });
 
   it("serves llms-full.txt", async () => {
