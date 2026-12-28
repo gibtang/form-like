@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Free form endpoint tester — test form POST endpoints",
   description:
     "Send a real test submission to any form endpoint (form-like, Formspree, Web3Forms) and see status, response body, and a plain-English diagnosis — plus a copyable curl and fetch snippet.",
+  alternates: { canonical: "/tools/endpoint-tester" },
 };
 
 /**

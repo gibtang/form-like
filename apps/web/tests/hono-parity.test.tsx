@@ -6,19 +6,21 @@ import HomePage, { metadata as homeMetadata } from "@/app/page";
 import PricingPage, { metadata as pricingMetadata } from "@/app/pricing/page";
 import PrivacyPage, { metadata as privacyMetadata } from "@/app/privacy/page";
 import TermsPage, { metadata as termsMetadata } from "@/app/terms/page";
-import ChangelogPage from "@/app/changelog/page";
-import TemplatesPage from "@/app/templates/page";
+import ChangelogPage, { metadata as changelogMetadata } from "@/app/changelog/page";
+import TemplatesPage, { metadata as templatesMetadata } from "@/app/templates/page";
 import TemplateDetailPage, { generateMetadata as templateDetailMetadata } from "@/app/templates/[id]/page";
-import HtmlFormToEmailPage from "@/app/html-form-to-email/page";
-import FormBackendPage from "@/app/form-backend-for-static-sites/page";
-import FormspreeAlternativePage from "@/app/formspree-alternative/page";
-import Web3FormsAlternativePage from "@/app/web3forms-alternative/page";
-import SchemaConverterPage from "@/app/tools/schema-converter/page";
-import EndpointTesterPage from "@/app/tools/endpoint-tester/page";
-import WcagCheckerPage from "@/app/tools/wcag-checker/page";
-import PricingCalculatorPage from "@/app/tools/pricing-calculator/page";
-import DeliverabilityCheckerPage from "@/app/tools/deliverability-checker/page";
-import MigrationConverterPage from "@/app/tools/migration-converter/page";
+import HtmlFormToEmailPage, { metadata as htmlFormToEmailMetadata } from "@/app/html-form-to-email/page";
+import FormBackendPage, { metadata as formBackendMetadata } from "@/app/form-backend-for-static-sites/page";
+import FormspreeAlternativePage, { metadata as formspreeAlternativeMetadata } from "@/app/formspree-alternative/page";
+import Web3FormsAlternativePage, { metadata as web3formsAlternativeMetadata } from "@/app/web3forms-alternative/page";
+import SchemaConverterPage, { metadata as schemaConverterMetadata } from "@/app/tools/schema-converter/page";
+import EndpointTesterPage, { metadata as endpointTesterMetadata } from "@/app/tools/endpoint-tester/page";
+import WcagCheckerPage, { metadata as wcagCheckerMetadata } from "@/app/tools/wcag-checker/page";
+import PricingCalculatorPage, { metadata as pricingCalculatorMetadata } from "@/app/tools/pricing-calculator/page";
+import DeliverabilityCheckerPage, { metadata as deliverabilityCheckerMetadata } from "@/app/tools/deliverability-checker/page";
+import MigrationConverterPage, { metadata as migrationConverterMetadata } from "@/app/tools/migration-converter/page";
+import SdkPage, { metadata as sdkMetadata } from "@/app/sdk/page";
+import EmbedIndexPage, { metadata as embedIndexMetadata } from "@/app/embed/page";
 import { FORM_TEMPLATES } from "@/lib/templates";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
@@ -89,6 +91,14 @@ async function expectPage(path: string, page: React.ReactNode, meta?: MetadataSh
 }
 
 describe("static page parity", () => {
+  it("301s www to the apex host (issue #97)", async () => {
+    const res = await app.request("https://www.form-like.com/formspree-alternative?x=1", {
+      headers: { host: "www.form-like.com" },
+    });
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://form-like.com/formspree-alternative?x=1");
+  });
+
   it("serves the hub with its metadata", async () => {
     await expectPage("/", <HomePage />, homeMetadata as MetadataShape);
   });
@@ -106,11 +116,11 @@ describe("static page parity", () => {
   });
 
   it("serves /changelog", async () => {
-    await expectPage("/changelog", <ChangelogPage />);
+    await expectPage("/changelog", <ChangelogPage />, changelogMetadata as MetadataShape);
   });
 
   it("serves the template gallery and every template page", async () => {
-    await expectPage("/templates", <TemplatesPage />);
+    await expectPage("/templates", <TemplatesPage />, templatesMetadata as MetadataShape);
     for (const template of FORM_TEMPLATES) {
       const meta = await templateDetailMetadata({ params: Promise.resolve({ id: template.id }) } as never);
       // The route module is an async component; resolve it like the worker
@@ -120,21 +130,26 @@ describe("static page parity", () => {
     }
   });
 
+  it("serves /sdk and /embed with their metadata", async () => {
+    await expectPage("/sdk", <SdkPage />, sdkMetadata as MetadataShape);
+    await expectPage("/embed", <EmbedIndexPage />, embedIndexMetadata as MetadataShape);
+  });
+
   it("serves the SEO guide pages", async () => {
-    await expectPage("/html-form-to-email", <HtmlFormToEmailPage />);
-    await expectPage("/form-backend-for-static-sites", <FormBackendPage />);
-    await expectPage("/formspree-alternative", <FormspreeAlternativePage />);
-    await expectPage("/web3forms-alternative", <Web3FormsAlternativePage />);
+    await expectPage("/html-form-to-email", <HtmlFormToEmailPage />, htmlFormToEmailMetadata as MetadataShape);
+    await expectPage("/form-backend-for-static-sites", <FormBackendPage />, formBackendMetadata as MetadataShape);
+    await expectPage("/formspree-alternative", <FormspreeAlternativePage />, formspreeAlternativeMetadata as MetadataShape);
+    await expectPage("/web3forms-alternative", <Web3FormsAlternativePage />, web3formsAlternativeMetadata as MetadataShape);
   });
 
   it("serves and hydrates the Dec-23+ tool pages (#87/#88/#89)", async () => {
     const cases = [
-      ["/tools/pricing-calculator", <PricingCalculatorPage />, "pricing-calculator"],
-      ["/tools/deliverability-checker", <DeliverabilityCheckerPage />, "deliverability-checker"],
-      ["/tools/migration-converter", <MigrationConverterPage />, "migration-converter"],
+      ["/tools/pricing-calculator", <PricingCalculatorPage />, "pricing-calculator", pricingCalculatorMetadata],
+      ["/tools/deliverability-checker", <DeliverabilityCheckerPage />, "deliverability-checker", deliverabilityCheckerMetadata],
+      ["/tools/migration-converter", <MigrationConverterPage />, "migration-converter", migrationConverterMetadata],
     ] as const;
-    for (const [path, tree, pageName] of cases) {
-      const body = await expectPage(path, tree);
+    for (const [path, tree, pageName, meta] of cases) {
+      const body = await expectPage(path, tree, meta as MetadataShape);
       expect(body).toContain(`/hono/tools.js`);
       expect(body).toContain(`&quot;page&quot;:&quot;${pageName}&quot;`);
     }
@@ -147,9 +162,9 @@ describe("static page parity", () => {
     const { createRequestContext, runWithRequestContext } = await import("@/worker/request-context");
     const ctx = createRequestContext(new Headers(), new URL("https://form-like.com/tools/schema-converter"));
     const schemaTree = await runWithRequestContext(ctx, () => SchemaConverterPage());
-    await expectPage("/tools/schema-converter", schemaTree);
-    await expectPage("/tools/endpoint-tester", <EndpointTesterPage />);
-    await expectPage("/tools/wcag-checker", <WcagCheckerPage />);
+    await expectPage("/tools/schema-converter", schemaTree, schemaConverterMetadata as MetadataShape);
+    await expectPage("/tools/endpoint-tester", <EndpointTesterPage />, endpointTesterMetadata as MetadataShape);
+    await expectPage("/tools/wcag-checker", <WcagCheckerPage />, wcagCheckerMetadata as MetadataShape);
   });
 });
 

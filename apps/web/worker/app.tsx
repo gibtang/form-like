@@ -38,28 +38,28 @@ import HomePage, { metadata as homeMetadata } from "../app/page";
 import PricingPage, { metadata as pricingMetadata } from "../app/pricing/page";
 import PrivacyPage, { metadata as privacyMetadata } from "../app/privacy/page";
 import TermsPage, { metadata as termsMetadata } from "../app/terms/page";
-import ChangelogPage from "../app/changelog/page";
+import ChangelogPage, { metadata as changelogMetadata } from "../app/changelog/page";
 import ClaimPage from "../app/claim/page";
 import LoginPage from "../app/(auth)/login/page";
 import SignupPage from "../app/(auth)/signup/page";
 import ForgotPasswordPage from "../app/(auth)/forgot-password/page";
 import ResetPasswordPage from "../app/(auth)/reset-password/page";
-import TemplatesPage from "../app/templates/page";
+import TemplatesPage, { metadata as templatesMetadata } from "../app/templates/page";
 import TemplateDetailPage, { generateMetadata as templateDetailMetadata } from "../app/templates/[id]/page";
-import SdkPage from "../app/sdk/page";
-import EmbedIndexPage from "../app/embed/page";
+import SdkPage, { metadata as sdkMetadata } from "../app/sdk/page";
+import EmbedIndexPage, { metadata as embedIndexMetadata } from "../app/embed/page";
 import EmbedFormPage, { metadata as embedFormMetadata } from "../app/embed/[formId]/page";
 import PublicFormPage, { generateMetadata as publicFormMetadata } from "../app/f/[formId]/page";
-import HtmlFormToEmailPage from "../app/html-form-to-email/page";
-import FormBackendPage from "../app/form-backend-for-static-sites/page";
-import FormspreeAlternativePage from "../app/formspree-alternative/page";
-import Web3FormsAlternativePage from "../app/web3forms-alternative/page";
-import SchemaConverterPage from "../app/tools/schema-converter/page";
-import EndpointTesterPage from "../app/tools/endpoint-tester/page";
-import WcagCheckerPage from "../app/tools/wcag-checker/page";
-import PricingCalculatorPage from "../app/tools/pricing-calculator/page";
-import DeliverabilityCheckerPage from "../app/tools/deliverability-checker/page";
-import MigrationConverterPage from "../app/tools/migration-converter/page";
+import HtmlFormToEmailPage, { metadata as htmlFormToEmailMetadata } from "../app/html-form-to-email/page";
+import FormBackendPage, { metadata as formBackendMetadata } from "../app/form-backend-for-static-sites/page";
+import FormspreeAlternativePage, { metadata as formspreeAlternativeMetadata } from "../app/formspree-alternative/page";
+import Web3FormsAlternativePage, { metadata as web3formsAlternativeMetadata } from "../app/web3forms-alternative/page";
+import SchemaConverterPage, { metadata as schemaConverterMetadata } from "../app/tools/schema-converter/page";
+import EndpointTesterPage, { metadata as endpointTesterMetadata } from "../app/tools/endpoint-tester/page";
+import WcagCheckerPage, { metadata as wcagCheckerMetadata } from "../app/tools/wcag-checker/page";
+import PricingCalculatorPage, { metadata as pricingCalculatorMetadata } from "../app/tools/pricing-calculator/page";
+import DeliverabilityCheckerPage, { metadata as deliverabilityCheckerMetadata } from "../app/tools/deliverability-checker/page";
+import MigrationConverterPage, { metadata as migrationConverterMetadata } from "../app/tools/migration-converter/page";
 import DashboardPage from "../app/dashboard/page";
 import DashboardSettingsPage from "../app/dashboard/settings/page";
 import FormEditorPage from "../app/dashboard/forms/[formId]/page";
@@ -98,6 +98,22 @@ function normalizedPath(c: AppContext): Response | null {
 }
 
 // lib/https-redirect.ts: production hosts over http 301 to https (issue #77).
+/** www host must not serve 200 alongside the apex (issue #97): one 301 to
+ * the canonical apex origin, path and query preserved. */
+function wwwApexRedirect(c: AppContext): Response | null {
+  const url = new URL(c.req.url);
+  if (!url.hostname.startsWith("www.")) return null;
+  const base = process.env.BASE_URL ?? "";
+  let target: string;
+  try {
+    target = base ? new URL(base).origin : "";
+  } catch {
+    target = "";
+  }
+  if (!target || url.origin === target) return null;
+  return c.redirect(`${target}${url.pathname}${url.search}`, 301);
+}
+
 function httpsRedirect(c: AppContext): Response | null {
   const url = new URL(c.req.url);
   const origin = httpsOriginFor((name) => c.req.header(name) ?? null, url.protocol);
@@ -184,7 +200,7 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   // Middleware order mirrors the Next edge middleware: https redirect first
   // (issue #77), then trailing-slash normalization, then auth/CSP policy.
   app.use("*", async (c, next) => {
-    const early = httpsRedirect(c) ?? normalizedPath(c);
+    const early = wwwApexRedirect(c) ?? httpsRedirect(c) ?? normalizedPath(c);
     if (early) return early;
     await next();
   });
@@ -262,7 +278,7 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/pricing", (c) => renderPage(c, page(PricingPage, pricingMetadata), {}));
   app.get("/privacy", (c) => renderPage(c, page(PrivacyPage, privacyMetadata), {}));
   app.get("/terms", (c) => renderPage(c, page(TermsPage, termsMetadata), {}));
-  app.get("/changelog", (c) => renderPage(c, page(ChangelogPage), {}));
+  app.get("/changelog", (c) => renderPage(c, page(ChangelogPage, changelogMetadata), {}));
   // app/create/page.tsx builds its STARTER form (newId → crypto.randomBytes)
   // at module scope; workerd forbids random values in global scope, so this
   // route module is imported lazily inside the handler (evaluated on first
@@ -276,37 +292,37 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/signup", (c) => renderPage(c, page(SignupPage), {}, searchParamsOf(c), {}, authIsland("signup", c)));
   app.get("/forgot-password", (c) => renderPage(c, page(ForgotPasswordPage), {}, searchParamsOf(c)));
   app.get("/reset-password", (c) => renderPage(c, page(ResetPasswordPage), {}, searchParamsOf(c)));
-  app.get("/templates", (c) => renderPage(c, page(TemplatesPage), {}));
+  app.get("/templates", (c) => renderPage(c, page(TemplatesPage, templatesMetadata), {}));
   app.get("/templates/:id", (c) => renderPage(c, page(TemplateDetailPage, templateDetailMetadata), pathParams(c)));
-  app.get("/sdk", (c) => renderPage(c, page(SdkPage), {}));
-  app.get("/embed", (c) => renderPage(c, page(EmbedIndexPage), {}));
+  app.get("/sdk", (c) => renderPage(c, page(SdkPage, sdkMetadata), {}));
+  app.get("/embed", (c) => renderPage(c, page(EmbedIndexPage, embedIndexMetadata), {}));
   app.get("/embed/:formId", (c) => renderPage(c, page(EmbedFormPage, embedFormMetadata), pathParams(c)));
   app.get("/f/:formId", (c) => publicFormRoute(c));
-  app.get("/html-form-to-email", (c) => renderPage(c, page(HtmlFormToEmailPage), {}));
-  app.get("/form-backend-for-static-sites", (c) => renderPage(c, page(FormBackendPage), {}));
-  app.get("/formspree-alternative", (c) => renderPage(c, page(FormspreeAlternativePage), {}));
-  app.get("/web3forms-alternative", (c) => renderPage(c, page(Web3FormsAlternativePage), {}));
-  app.get("/tools/schema-converter", async (c) => renderPage(c, page(SchemaConverterPage), {}, {}, {}, {
+  app.get("/html-form-to-email", (c) => renderPage(c, page(HtmlFormToEmailPage, htmlFormToEmailMetadata), {}));
+  app.get("/form-backend-for-static-sites", (c) => renderPage(c, page(FormBackendPage, formBackendMetadata), {}));
+  app.get("/formspree-alternative", (c) => renderPage(c, page(FormspreeAlternativePage, formspreeAlternativeMetadata), {}));
+  app.get("/web3forms-alternative", (c) => renderPage(c, page(Web3FormsAlternativePage, web3formsAlternativeMetadata), {}));
+  app.get("/tools/schema-converter", async (c) => renderPage(c, page(SchemaConverterPage, schemaConverterMetadata), {}, {}, {}, {
     entry: "schema-converter",
     props: { authed: !!(await sessionOf(c)), origin: process.env.BASE_URL ?? new URL(c.req.url).origin },
   }));
-  app.get("/tools/endpoint-tester", (c) => renderPage(c, page(EndpointTesterPage), {}, {}, {}, {
+  app.get("/tools/endpoint-tester", (c) => renderPage(c, page(EndpointTesterPage, endpointTesterMetadata), {}, {}, {}, {
     entry: "tools",
     props: { page: "endpoint-tester", authed: false, origin: "" },
   }));
-  app.get("/tools/wcag-checker", (c) => renderPage(c, page(WcagCheckerPage), {}, {}, {}, {
+  app.get("/tools/wcag-checker", (c) => renderPage(c, page(WcagCheckerPage, wcagCheckerMetadata), {}, {}, {}, {
     entry: "tools",
     props: { page: "wcag-checker", authed: false, origin: "" },
   }));
-  app.get("/tools/pricing-calculator", (c) => renderPage(c, page(PricingCalculatorPage), {}, {}, {}, {
+  app.get("/tools/pricing-calculator", (c) => renderPage(c, page(PricingCalculatorPage, pricingCalculatorMetadata), {}, {}, {}, {
     entry: "tools",
     props: { page: "pricing-calculator", authed: false, origin: "" },
   }));
-  app.get("/tools/deliverability-checker", (c) => renderPage(c, page(DeliverabilityCheckerPage), {}, {}, {}, {
+  app.get("/tools/deliverability-checker", (c) => renderPage(c, page(DeliverabilityCheckerPage, deliverabilityCheckerMetadata), {}, {}, {}, {
     entry: "tools",
     props: { page: "deliverability-checker", authed: false, origin: "" },
   }));
-  app.get("/tools/migration-converter", (c) => renderPage(c, page(MigrationConverterPage), {}, {}, {}, {
+  app.get("/tools/migration-converter", (c) => renderPage(c, page(MigrationConverterPage, migrationConverterMetadata), {}, {}, {}, {
     entry: "tools",
     props: { page: "migration-converter", authed: false, origin: "" },
   }));
