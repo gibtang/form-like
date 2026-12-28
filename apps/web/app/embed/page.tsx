@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Embed a form on your website",
   description:
     "Embed a Form-like form on any website with a one-line iframe: sizing, CSP and frame-ancestors notes, origin whitelist interaction, and how the free-plan attribution works.",
+  alternates: { canonical: "/embed" },
 };
 
 const EXAMPLE_SNIPPET = embedSnippet("https://form-like.com", "YOUR_FORM_ID");

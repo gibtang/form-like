@@ -7,6 +7,7 @@ import { SchemaConverter } from "./schema-converter";
 export const metadata: Metadata = {
   title: "JSON Schema to form converter",
   description: "Convert JSON Schema into an editable hosted form, preview it, publish it, and export the form back as JSON Schema.",
+  alternates: { canonical: "/tools/schema-converter" },
 };
 
 export default async function SchemaConverterPage() {
