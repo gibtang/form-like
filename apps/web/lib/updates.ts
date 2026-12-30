@@ -1,5 +1,5 @@
 /**
- * Public changelog data for /changelog — a dated, crawlable log of what
+ * Public updates data for /updates — a dated, crawlable log of what
  * changed on Form-like, newest first.
  *
  * Writing rule: every entry is for everyday users. Plain sentences only —
@@ -7,14 +7,14 @@
  * feature the way the product names it (e.g. "Endpoint tester", "CSV").
  */
 
-export interface ChangelogLink {
+export interface UpdatesLink {
   /** Path on this site (or absolute URL) the reader can visit. */
   href: string;
   /** Short human label for the link. */
   label: string;
 }
 
-export interface ChangelogEntry {
+export interface UpdatesEntry {
   /** ISO date (YYYY-MM-DD) the change became visible on the site. */
   date: string;
   /** Plain-language headline, at most 70 characters. */
@@ -22,10 +22,10 @@ export interface ChangelogEntry {
   /** One or two plain sentences: what changed and who notices. */
   summary: string;
   /** Pages where the reader can see or use the change. */
-  links?: ChangelogLink[];
+  links?: UpdatesLink[];
 }
 
-export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
+export const UPDATES_ENTRIES: UpdatesEntry[] = [
   {
     date: "2026-12-25",
     title: "Switch form providers with the migration converter",
@@ -174,11 +174,11 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   },
 ];
 
-export interface ChangelogMonth {
+export interface UpdatesMonth {
   /** Human label like "December 2026". */
   label: string;
   /** That month's entries, newest first. */
-  entries: ChangelogEntry[];
+  entries: UpdatesEntry[];
 }
 
 const MONTH_LABEL = new Intl.DateTimeFormat("en-US", {
@@ -193,13 +193,13 @@ const DAY_FORMAT = new Intl.DateTimeFormat("en-US", {
 });
 
 /** Newest-first sort shared by the page and the tests. */
-export function sortByDateDesc(entries: ChangelogEntry[]): ChangelogEntry[] {
+export function sortByDateDesc(entries: UpdatesEntry[]): UpdatesEntry[] {
   return [...entries].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /** Groups entries into month sections, newest month first. */
-export function groupByMonth(entries: ChangelogEntry[]): ChangelogMonth[] {
-  const months: ChangelogMonth[] = [];
+export function groupByMonth(entries: UpdatesEntry[]): UpdatesMonth[] {
+  const months: UpdatesMonth[] = [];
   for (const entry of sortByDateDesc(entries)) {
     const label = formatMonthLabel(entry.date);
     const last = months[months.length - 1];

@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
-import { CHANGELOG_ENTRIES, formatDate, groupByMonth } from "@/lib/changelog";
+import { UPDATES_ENTRIES, formatDate, groupByMonth } from "@/lib/updates";
 
 export const metadata: Metadata = {
   title: "What's new",
   description:
     "Every update to Form-like, newest first: form features, tools, embedding, and fixes — explained in plain language.",
-  alternates: { canonical: "/changelog" },
+  alternates: { canonical: "/updates" },
 };
 
 /**
- * /changelog (workspace launch requirement): dated, crawlable log of
+ * /updates (workspace launch requirement): dated, crawlable log of
  * user-visible changes, grouped by month, newest first. Content comes from
- * lib/changelog.ts; the page itself stays static and DB-free.
+ * lib/updates.ts; the page itself stays static and DB-free.
  */
-export default function ChangelogPage() {
-  const months = groupByMonth(CHANGELOG_ENTRIES);
+export default function UpdatesPage() {
+  const months = groupByMonth(UPDATES_ENTRIES);
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
