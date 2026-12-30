@@ -38,7 +38,7 @@ import HomePage, { metadata as homeMetadata } from "../app/page";
 import PricingPage, { metadata as pricingMetadata } from "../app/pricing/page";
 import PrivacyPage, { metadata as privacyMetadata } from "../app/privacy/page";
 import TermsPage, { metadata as termsMetadata } from "../app/terms/page";
-import ChangelogPage, { metadata as changelogMetadata } from "../app/changelog/page";
+import UpdatesPage, { metadata as updatesMetadata } from "../app/updates/page";
 import ClaimPage from "../app/claim/page";
 import LoginPage from "../app/(auth)/login/page";
 import SignupPage from "../app/(auth)/signup/page";
@@ -278,7 +278,8 @@ export function createHonoApp(env: WorkerEnv): Hono<{ Bindings: WorkerEnv }> {
   app.get("/pricing", (c) => renderPage(c, page(PricingPage, pricingMetadata), {}));
   app.get("/privacy", (c) => renderPage(c, page(PrivacyPage, privacyMetadata), {}));
   app.get("/terms", (c) => renderPage(c, page(TermsPage, termsMetadata), {}));
-  app.get("/changelog", (c) => renderPage(c, page(ChangelogPage, changelogMetadata), {}));
+  app.get("/updates", (c) => renderPage(c, page(UpdatesPage, updatesMetadata), {}));
+  app.get("/changelog", (c) => c.redirect(new URL("/updates", c.req.url).toString(), 308));
   // app/create/page.tsx builds its STARTER form (newId → crypto.randomBytes)
   // at module scope; workerd forbids random values in global scope, so this
   // route module is imported lazily inside the handler (evaluated on first

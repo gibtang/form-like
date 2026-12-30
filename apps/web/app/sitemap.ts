@@ -35,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    { url: `${base}/changelog`, lastModified: lastmod("2026-12-17"), changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}/updates`, lastModified: lastmod("2026-12-30"), changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/ads.txt`, lastModified: lastmod("2026-12-28"), changeFrequency: "yearly", priority: 0.3 },
 
     { url: `${base}/terms`, lastModified: lastmod("2026-11-15"), changeFrequency: "yearly", priority: 0.3 },

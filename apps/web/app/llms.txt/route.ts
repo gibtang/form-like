@@ -42,7 +42,7 @@ ${CANONICAL_ENDPOINT_SNIPPET}
 
 - [AdSense seller authorization](${base}/ads.txt): authorized Google AdSense publisher record.
 - [Home](${base}/): product overview; start building at ${base}/create without an account.
-- [Changelog](${base}/changelog): what's new on Form-like, newest first — features, tools, and fixes in plain language.
+- [Updates](${base}/updates): what's new on Form-like, newest first — features, tools, and fixes in plain language.
 - [JSON Schema converter](${base}/tools/schema-converter): convert supported JSON Schema to a hosted form and export the form definition as JSON Schema.
 - [Endpoint tester](${base}/tools/endpoint-tester): send a real test submission to any form endpoint and read status, response body, and a plain-English diagnosis.
 - [Email deliverability checker](${base}/tools/deliverability-checker): inspect SPF, DMARC and common DKIM DNS records for a domain and get plain-English fixes for form notification email delivery.

@@ -6,7 +6,7 @@ import HomePage, { metadata as homeMetadata } from "@/app/page";
 import PricingPage, { metadata as pricingMetadata } from "@/app/pricing/page";
 import PrivacyPage, { metadata as privacyMetadata } from "@/app/privacy/page";
 import TermsPage, { metadata as termsMetadata } from "@/app/terms/page";
-import ChangelogPage, { metadata as changelogMetadata } from "@/app/changelog/page";
+import UpdatesPage, { metadata as updatesMetadata } from "@/app/updates/page";
 import TemplatesPage, { metadata as templatesMetadata } from "@/app/templates/page";
 import TemplateDetailPage, { generateMetadata as templateDetailMetadata } from "@/app/templates/[id]/page";
 import HtmlFormToEmailPage, { metadata as htmlFormToEmailMetadata } from "@/app/html-form-to-email/page";
@@ -115,8 +115,8 @@ describe("static page parity", () => {
     await expectPage("/terms", <TermsPage />, termsMetadata as MetadataShape);
   });
 
-  it("serves /changelog", async () => {
-    await expectPage("/changelog", <ChangelogPage />, changelogMetadata as MetadataShape);
+  it("serves /updates", async () => {
+    await expectPage("/updates", <UpdatesPage />, updatesMetadata as MetadataShape);
   });
 
   it("serves the template gallery and every template page", async () => {
